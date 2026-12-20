@@ -159,26 +159,7 @@
     <p class="sub rv" style="margin-top:18px">I am always glad to hear from people, about work,
       about a project here, or about something you are building yourself.</p>
 
-    <!-- Formspree: replace FORM_ID below with the id from your own form, then this works. -->
-    <form class="cform rv" action="https://formspree.io/f/FORM_ID" method="POST">
-      <div class="frow2">
-        <label>Your name
-          <input type="text" name="name" autocomplete="name" required>
-        </label>
-        <label>Your email
-          <input type="email" name="email" autocomplete="email" required>
-        </label>
-      </div>
-      <label>Message
-        <textarea name="message" rows="6" required></textarea>
-      </label>
-      <!-- a bot filling this in gets silently dropped by Formspree -->
-      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button type="submit">Send</button>
-      <p class="fnote">Goes straight to my inbox. I usually reply within a day or two.</p>
-    </form>
-
-    <div class="flinks rv" style="margin-top:26px;font-size:17px">
+    <div class="flinks rv" style="margin-top:22px;font-size:17px">
       <a href="https://www.linkedin.com/in/ademismkv">LinkedIn</a>
       <a href="https://github.com/ademismkv">GitHub</a>
     </div>
@@ -198,18 +179,5 @@
 /* No reveal animation and no animated backdrop: a specification sheet
    presents itself all at once. Kept only so .rv markup stays harmless. */
 document.querySelectorAll('.rv').forEach(el=>el.classList.add('in'));
-
-/* The contact form posts to Formspree. Until a real form id is set, do not let
-   anyone submit into a void: block it and say so, rather than failing silently. */
-(function(){
-  var f=document.querySelector('.cform'); if(!f) return;
-  if(f.action.indexOf('FORM_ID')===-1) return;
-  f.addEventListener('submit',function(e){
-    e.preventDefault();
-    var n=f.querySelector('.fnote');
-    n.textContent='This form is not connected yet \u2014 please reach me on LinkedIn or GitHub below.';
-    n.style.color='#B3261E'; n.style.fontWeight='700';
-  });
-})();
 </script>
 </body></html>
