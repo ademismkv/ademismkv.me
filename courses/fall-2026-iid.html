@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Introduction to AI Tools, Fall 2026 &mdash; Ademi Samakova</title>
+<meta name="description" content="Six projects from IID1009 Introduction to AI Tools at Yonsei, Fall 2026: a macOS physics simulator, a generated short film, a research tool, a design system, 3D work and image editing.">
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+.crumb{font-size:14px;font-weight:600;color:var(--graphite)}
+.crumb b{color:var(--ink);font-weight:700}
+
+.note{border:2px solid var(--ink);padding:16px 18px;margin:26px 0}
+.note p{margin:0 0 9px}.note p:last-child{margin:0}
+
+.ent{padding-top:46px}
+.ent>.sub{margin-top:18px;max-width:64ch;font-size:18px;line-height:1.55}
+.ent h3{font-size:19px;margin:30px 0 0}
+.ent p.body{margin-top:10px;max-width:64ch;color:var(--graphite);line-height:1.6}
+
+.wk{display:inline-block;font-family:var(--mono);font-size:13px;font-weight:500;
+  border:1px solid var(--ink);padding:2px 8px;white-space:nowrap}
+
+figure{margin:26px 0 0}
+figure img,figure video{width:100%;display:block;border:2px solid var(--ink);background:var(--paper-2)}
+figcaption{font-size:14px;color:var(--graphite);margin-top:9px;line-height:1.55;max-width:70ch}
+
+.row{display:grid;gap:14px;margin:26px 0 0}
+.row.c2{grid-template-columns:1fr 1fr}
+.row.c3{grid-template-columns:repeat(3,1fr)}
+.row.c5{grid-template-columns:repeat(5,1fr)}
+.row>figure{margin:0;min-width:0}
+.row figcaption{font-size:13px;margin-top:7px}
+
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0 0}
+.ba>div{min-width:0}
+.ba .lbl{display:block;margin-bottom:8px}
+.ba img{width:100%;display:block;border:2px solid var(--ink)}
+
+dl.stack{display:grid;grid-template-columns:190px 1fr;margin:24px 0 0;border-top:2px solid var(--ink)}
+dl.stack>*{min-width:0}
+dl.stack dt{font-weight:700;padding:11px 14px 11px 0;border-bottom:1px solid rgba(0,0,0,.2)}
+dl.stack dd{margin:0;padding:11px 0;color:var(--graphite);border-bottom:1px solid rgba(0,0,0,.2)}
+
+.more{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px}
+.more a{font-size:14px;font-weight:600;color:var(--ink);border:2px solid var(--ink);padding:7px 12px}
+.more a:hover{background:var(--marker)}
+
+.out{margin-top:46px;border-top:2px solid var(--ink);padding-top:22px}
+.out dt{font-weight:700;margin-top:12px}
+.out dd{margin:3px 0 0;color:var(--graphite);max-width:68ch;line-height:1.6}
+
+@media(max-width:860px){
+  .row.c5{grid-template-columns:repeat(3,1fr)}
+  dl.stack{grid-template-columns:1fr}
+  dl.stack dt{padding-bottom:0;border-bottom:0}
+  dl.stack dd{padding-top:4px}
+}
+@media(max-width:620px){
+  .row.c2,.row.c3,.row.c5,.ba{grid-template-columns:1fr 1fr}
+}
+@media(max-width:420px){
+  .row.c2,.row.c3,.row.c5,.ba{grid-template-columns:1fr}
+}
+
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;background:var(--marker);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+
+<body><header><div class="wrap bar"><a class="back" href="../index.html">&larr; Ademi Samakova</a>
+<span class="crumb">Courses <b>/</b> Fall 2026 <b>/</b> IID</span></div></header>
+
+<main><div class="wrap">
+
+<section class="hero">
+  <div class="tags"><span class="tag">Yonsei UIC</span><span class="tag">IID1009-01</span>
+    <span class="tag">Fall 2026</span><span class="tag">Project-based</span></div>
+  <h1>Introduction to AI Tools: the six things worth keeping.</h1>
+  <p class="sub">Fifteen weeks of making things with AI tools &mdash; images, video, 3D, a game,
+  research, a design system, and a final project of my own choosing. Not all of it is worth
+  showing, so this page is the cut-down version: six projects, and a note at the bottom saying
+  what I left out and why.</p>
+</section>
+
+<div class="note">
+  <p><b>How this was cut.</b> A week that produced a screenshot and nothing else is not a
+  portfolio piece, however dutifully the screenshot was taken. What is here is the work that
+  still stands up on its own now that the deadline has passed: something you can run, watch,
+  read or check.</p>
+  <p>Every number below comes from my own files &mdash; render logs, test runs, the generated
+  reports &mdash; not from memory of how it went.</p>
+</div>
+
+<!-- ============================ 1 ============================ -->
+<section class="ent">
+  <div class="shead"><h2>Crystal Lab</h2><hr class="rule"><span class="wk">Week 15, final</span></div>
+  <p class="sub">A native macOS app that makes solid-state physics move. I am taking Solid State
+  Physics from Kittel at the same time, and reciprocal lattices and Fermi spheres are hard to
+  picture from a page, so I built the thing I wanted to look at.</p>
+
+  <p class="body">Each chapter gets a theory page that derives every formula a step at a time,
+  naming each symbol and its units, plus live labs: 3D crystal structures, an X-ray beam
+  diffracting by Bragg's law, vibrating atomic chains with heat-map springs, and an electron sea
+  filling a Fermi sphere. The physics is checked against textbook numbers by unit tests rather
+  than by eye, which matters, because an animation that looks convincing and is wrong is worse
+  than no animation.</p>
+
+  <p class="body">I wrote none of the Swift by hand. All of it came out of prompting in Claude
+  Code, which is the actual subject of the course.</p>
+
+  <dl class="stack">
+    <dt>Covers</dt><dd>Kittel chapters 1&ndash;6</dd>
+    <dt>Contents</dt><dd>19 interactive labs and 5 theory pages</dd>
+    <dt>Code</dt><dd>17,700 lines of Swift, all of it AI-written</dd>
+    <dt>Checked by</dt><dd>54 physics unit tests, all passing</dd>
+    <dt>Built with</dt><dd>Swift 6, SwiftUI and Metal</dd>
+    <dt>Submitted as</dt><dd>A 15-second screen recording at 1280&times;720, plus a workflow PDF</dd>
+  </dl>
+
+  <div class="more"><a href="../demos/crystal-lab.html">Crystal Lab, in full</a></div>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section class="ent">
+  <div class="shead"><h2>The Great Sunflower Seed Heist</h2><hr class="rule">
+    <span class="wk">Weeks 6&ndash;8, midterm</span></div>
+  <p class="sub">Fifteen seconds of hamsters in little suits robbing a convenience-store vending
+  machine, shot like a heist film. Every frame is generated, every clip is generated, and the
+  edit was done by talking to a video editor over MCP rather than by dragging anything.</p>
+
+  <figure>
+    <video controls preload="metadata" poster="../assets/img/iid/heist_1.jpg">
+      <source src="../assets/video/heist.mp4" type="video/mp4">
+    </video>
+    <figcaption>The final cut. Exactly 15.000 seconds at 1280&times;720, 24&nbsp;fps, H.264 with
+    AAC audio. The sound came out of the video model with the picture; none of it was added
+    afterwards.</figcaption>
+  </figure>
+
+  <h3>The first version failed, and it failed usefully</h3>
+  <p class="body">The first pass generated five frames independently from one prompt each. They
+  look fine alone and fall apart in sequence: the cast changes between shots. Four hamsters
+  become one, the suits change, the store changes. A heist film in which the crew is a different
+  crew each cut is not a heist film.</p>
+
+  <div class="ba">
+    <div><span class="lbl">Version one, rejected</span>
+      <img src="../assets/img/iid/heist_v1_a.jpg"
+        alt="Four hamsters in black suits and sunglasses standing in a convenience store aisle"></div>
+    <div><span class="lbl">Version one, the next shot</span>
+      <img src="../assets/img/iid/heist_v1_b.jpg"
+        alt="A single hamster abseiling on a rope past red laser beams toward a bag of sunflower seeds"></div>
+  </div>
+  <p class="body">Two shots that are meant to be consecutive. The crew of four has become one
+  hamster, and the store has become a laser grid.</p>
+
+  <p class="body">The fix was to stop generating frames independently and lock the cast first: two
+  hamsters, one in a bowler hat and one in sunglasses, in one store, carried through all five
+  frames. Consistency came from constraining the inputs, not from a better prompt.</p>
+
+  <div class="row c5">
+    <figure><img src="../assets/img/iid/heist_1.jpg" alt="Two hamsters in suits standing at the end of a convenience store aisle"><figcaption>1. Arrival</figcaption></figure>
+    <figure><img src="../assets/img/iid/heist_2.jpg" alt="The two hamsters at the foot of a vending machine"><figcaption>2. At the machine</figcaption></figure>
+    <figure><img src="../assets/img/iid/heist_3.jpg" alt="A hamster climbing the front of the vending machine toward a bag of seeds"><figcaption>3. The climb</figcaption></figure>
+    <figure><img src="../assets/img/iid/heist_4.jpg" alt="A hamster holding the bag of sunflower seeds"><figcaption>4. Got it</figcaption></figure>
+    <figure><img src="../assets/img/iid/heist_5.jpg" alt="The two hamsters sitting among spilled sunflower seeds on the store floor"><figcaption>5. The feast</figcaption></figure>
+  </div>
+  <figcaption style="margin-top:9px">Version two. Same two characters, same store, five frames.
+  These are the frames the clips were generated from.</figcaption>
+
+  <h3>What I planned, and what I actually used</h3>
+  <p class="body">The plan was MiniMax H3 reference-to-video, which takes reference images of the
+  characters and location and returns clips with sound. I abandoned it and used LTX 2.5
+  first-to-last-frame instead, which interpolates between two of my frames rather than inventing
+  motion from a description. That turned five frames into four clips rather than the three I had
+  written down, and it is why the final cut has four shots.</p>
+
+  <figure><img src="../assets/img/iid/heist_board.jpg"
+      alt="A web-based editing board showing four video clips in order with start and end time fields for each">
+    <figcaption>The edit. This board is served by video-mcp, a small local editor the course
+    provided, driven from Claude Code: each clip was sped up, framed, trimmed and joined through
+    tool calls rather than by hand.</figcaption></figure>
+
+  <dl class="stack">
+    <dt>Frames</dt><dd>5, generated on runcomfy (ComfyUI), after 5 rejected ones</dd>
+    <dt>Clips</dt><dd>4, LTX 2.5 first-to-last-frame, about 5.04 seconds each, with audio</dd>
+    <dt>Fitting 15 s</dt><dd>Each clip sped up 1.336&times;, and the first trimmed to start at 0.333 s so its ending survives</dd>
+    <dt>Edited with</dt><dd>video-mcp over MCP: change speed, frame, fit, trim, join</dd>
+    <dt>Output</dt><dd>15.000 s, 1280&times;720, 24 fps, H.264 and AAC, 5.2 MB</dd>
+  </dl>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section class="ent">
+  <div class="shead"><h2>A research tool that refuses to publish</h2><hr class="rule">
+    <span class="wk">Weeks 11&ndash;12</span></div>
+  <p class="sub">The course gave us a research kit: MCP servers that gather sources, keep their
+  provenance, and write a report where every claim traces back to a passage. The assignment was to
+  research something with it and then change one thing about the tool. The change is the part I
+  care about.</p>
+
+  <h3>The research</h3>
+  <p class="body">I asked whether limit order book imbalance and queue position predict short-term
+  price moves. Short answer: yes, but only over very short horizons, and the edge is bounded by
+  market impact and by contested, latency-sensitive queue priority.</p>
+  <p class="body">The honest limitation, which the report states rather than hides: the four most
+  on-point papers came back from the Internet Archive as abstracts only. No full text means no
+  effect sizes, no out-of-sample results, and nothing about profitability after fees. The question
+  is answered in direction, not in magnitude.</p>
+
+  <h3>The change</h3>
+  <p class="body">Before my change, a report containing a prose paragraph with no citation was
+  still published, just marked. After it, the tool refuses: it names the offending paragraphs and
+  writes nothing at all. Passing <code>allow_uncited=true</code> restores the old behaviour, so
+  the escape hatch exists and has to be asked for by name.</p>
+  <p class="body">A tool whose whole premise is that every claim traces to a source should rather
+  produce nothing than quietly produce something unsupported. I reused the kit's own citation
+  check so the new rule and the report's own uncited-paragraph count cannot drift apart, and added
+  an offline test so the kit's own test run covers it.</p>
+
+  <dl class="stack">
+    <dt>Gathered</dt><dd>10 sources in parallel: 6 Wikipedia articles and 4 Internet Archive items</dd>
+    <dt>Yielded</dt><dd>29 citable passages</dd>
+    <dt>Used</dt><dd>14 distinct citations, each verified against the run</dd>
+    <dt>Fails closed on</dt><dd>Any prose paragraph with no citation, unless explicitly overridden</dd>
+    <dt>Output</dt><dd>One self-contained HTML file that opens offline</dd>
+  </dl>
+
+  <div class="more">
+    <a href="../demos/research-desk.html">The research desk</a>
+    <a href="../demos/content-kit.html">The kit it runs on</a>
+  </div>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section class="ent">
+  <div class="shead"><h2>A design system from my own Pinterest feed</h2><hr class="rule">
+    <span class="wk">Week 13</span></div>
+  <p class="sub">Rather than describe my taste in words, I measured it. A scraper reads my
+  Pinterest home feed &mdash; the recommendations, not saved boards, because I never save anything
+  &mdash; and a pipeline turns the pixels into a palette with named roles, a type scale and a
+  token file.</p>
+
+  <figure><img src="../assets/img/designkit/cover.jpg"
+      alt="The cover board of the design kit: a title on the left, a grid of four pins on the right, and a strip of palette swatches">
+    <figcaption>One of four generated boards. The palette strip along the bottom comes straight
+    out of clustering the pixels of 56 images from the feed.</figcaption></figure>
+
+  <p class="body">Colours are not just extracted, they are given jobs, and each job has to clear a
+  contrast threshold before it is allowed to stand: ink reaches 18.85:1 against the background,
+  the accent 5.18:1. A support colour that came out indistinguishable from the background in an
+  early run is now rejected by a minimum-distance rule.</p>
+
+  <p class="body">The interesting failure is the mood. The keyword scorer picked <b>playful</b>
+  by a wide margin, on the strength of cats and Snoopy. But keywords measure subject matter and
+  pixels measure appearance, and the pixels say the feed is dark, earthy and desaturated. I
+  overrode it to <b>vintage</b>, and the run logs both the automatic score and the override, so
+  the decision can be argued with rather than just inherited.</p>
+
+  <dl class="stack">
+    <dt>Read</dt><dd>306 pins from the home feed, promoted pins excluded</dd>
+    <dt>Analysed</dt><dd>56 images, 64,512 sampled pixels</dd>
+    <dt>Clustered by</dt><dd>k-means, k=8, luma-weighted RGB</dd>
+    <dt>Theme</dt><dd>Average lightness 44%, above the 38% threshold, so a light theme</dd>
+    <dt>Mood</dt><dd>Scored playful 35 against vintage 19, overridden to vintage after looking at it</dd>
+    <dt>Exports</dt><dd>Four boards as PNG, one PDF, and tokens as CSS and JSON</dd>
+  </dl>
+
+  <div class="more"><a href="../demos/design-kit.html">The design kit, in full</a></div>
+</section>
+
+<!-- ============================ 5 ============================ -->
+<section class="ent">
+  <div class="shead"><h2>From Blender to a playable game</h2><hr class="rule">
+    <span class="wk">Weeks 9&ndash;10</span></div>
+  <p class="sub">Two weeks that turned out to be one project. Week nine was modelling in Blender by
+  describing shapes to Claude over an MCP bridge, with no mouse in the viewport. Week ten was
+  getting what I had modelled into a game engine.</p>
+
+  <p class="body">The pumpkin spaceship started as a Blender model, became a 120-frame flyby
+  render, then a voxel version, then pixel sprites at five angles, and finally the player ship in
+  a small Godot game. Modelling by description is slow and oddly precise: you cannot nudge
+  anything, so you have to say what you actually mean, in numbers.</p>
+
+  <div class="more">
+    <a href="../demos/blender-mcp.html">Blender over MCP</a>
+    <a href="../demos/pumpkin-pie.html">Pumpkin Pie, playable</a>
+  </div>
+</section>
+
+<!-- ============================ 6 ============================ -->
+<section class="ent">
+  <div class="shead"><h2>Generating images, then editing them in code</h2><hr class="rule">
+    <span class="wk">Weeks 4&ndash;5</span></div>
+  <p class="sub">Three images generated from text prompts in ComfyUI, then edited with OpenCV in
+  Python instead of Photoshop. The point of week five is that a colour grade is about forty lines
+  of code, and unlike a set of Lightroom sliders it runs again tomorrow on anything.</p>
+
+  <div class="row c3">
+    <figure><img src="../assets/img/iid/w4_lighthouse.jpg" alt="A person seen from behind on a clifftop at sunset, their hoodie containing a double-exposed bedroom interior, with a lighthouse beyond"><figcaption>Generated, unedited</figcaption></figure>
+    <figure><img src="../assets/img/iid/w4_coffee.jpg" alt="A person standing with a coffee cup in a sunlit cafe, with polaroids and autumn leaves suspended in the air"><figcaption>Generated, unedited</figcaption></figure>
+    <figure><img src="../assets/img/iid/w4_tornado.jpg" alt="A figure in a yellow raincoat on a cliff watching a tornado over the sea beside a neon-lit diner"><figcaption>Generated, unedited</figcaption></figure>
+  </div>
+
+  <div class="row c3">
+    <figure><img src="../assets/img/iid/w5_lighthouse.jpg" alt="The lighthouse image after grading: blacks lifted, shadows pushed teal, warm midtones and visible film grain"><figcaption>Graded in OpenCV</figcaption></figure>
+    <figure><img src="../assets/img/iid/w5_coffee.jpg" alt="The cafe image after grading, with faded shadows, cooler tones and film grain"><figcaption>Graded in OpenCV</figcaption></figure>
+    <figure><img src="../assets/img/iid/w5_tornado.jpg" alt="The tornado image after grading, with lifted blacks and a teal cast"><figcaption>Graded in OpenCV</figcaption></figure>
+  </div>
+  <figcaption style="margin-top:9px">The same three images before and after the second grade. The
+  blacks are lifted so nothing reaches full dark, the shadows are pushed teal and the highlights
+  amber, saturation drops to 82%, and both grain and a two-pixel channel offset are added to
+  imitate an old lens.</figcaption>
+
+  <p class="body">The upscaling step is the one I would defend in a review. I tried Real-ESRGAN
+  first and dropped it: without a dedicated GPU it was projected at over ten minutes an image. Two
+  passes of Lanczos resampling, with an unsharp mask and a bilateral filter between them, reached
+  4096&times;4096 in under three seconds total. It invents no detail that was not there, which
+  Real-ESRGAN would have, and for this purpose that is the honest trade.</p>
+
+  <dl class="stack">
+    <dt>Generated</dt><dd>Three images at 1024&times;1024, text to image, on runcomfy</dd>
+    <dt>Edited with</dt><dd>OpenCV 5.0.0 and Pillow, in Python, driven from Claude Code</dd>
+    <dt>Grade one</dt><dd>Per-channel lookup tables for split toning, unsharp mask, Gaussian vignette</dd>
+    <dt>Grade two</dt><dd>Lifted blacks, teal and amber split tone, 82% saturation, grain, chromatic aberration</dd>
+    <dt>Upscale</dt><dd>Lanczos 2&times; twice to 4096&times;4096, under 3 seconds; Real-ESRGAN tried and rejected</dd>
+    <dt>Written up as</dt><dd>A seven-page report with the code for each edit</dd>
+  </dl>
+</section>
+
+<!-- ============================ left out ============================ -->
+<section class="out">
+  <div class="shead"><h2>What I left out</h2><hr class="rule"><span class="lbl">And why</span></div>
+  <dl>
+    <dt>Weeks 1 to 3, setup</dt>
+    <dd>Tokens, a folder structure built from the syllabus, and connecting Claude to Google Drive,
+    GitHub and a local MCP server. This is the plumbing every project above runs on, and it was
+    worth doing, but the deliverable was a screenshot of a folder tree. There is nothing here to
+    look at.</dd>
+
+    <dt>Week 14, the portfolio assignment</dt>
+    <dd>A portfolio of this same work, as a website and a 16-page PDF, built in the Week 13 design
+    kit's own style. It was the direct ancestor of this page and this page replaces it, so showing
+    both would just be the same six projects twice.</dd>
+  </dl>
+  <p class="body" style="margin-top:22px">The three class projects that became something I kept
+  using &mdash; the research kit, the design kit and Crystal Lab &mdash; have their own pages, linked
+  above. The rest of what I build is on the <a href="../index.html">front page</a>.</p>
+</section>
+
+</div></main>
+<footer><div class="wrap"><div class="frow">
+  <span class="lbl">Ademi Samakova</span>
+  <a class="lbl" href="https://github.com/ademismkv">GitHub</a>
+</div></div></footer>
+</body></html>
