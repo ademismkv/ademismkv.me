@@ -94,6 +94,12 @@ dl.stack dd{margin:0;padding:11px 0;color:var(--graphite);border-bottom:1px soli
     one PDF, and as a token file in CSS and JSON.</p></div>
 </div>
 
+<figure><img src="../assets/img/designkit/moodboard.jpg"
+    alt="Board one of the design kit: a grid of 36 pins from a Pinterest home feed, including study desks, a black cat, Snoopy, circuit-board art, mountains and old jackets">
+  <figcaption>Board one, the input. These are 36 pins off my own Pinterest home feed, and every
+  number further down this page is computed from them. The pins are other people's photographs,
+  reproduced here as the data the pipeline read rather than as work of mine.</figcaption></figure>
+
 <h2>What the pixels decided</h2>
 <p>306 pins, 56 images sampled at 64,512 pixels in total, k-means with k=8 on luma-weighted RGB.
 Clusters are only swatches until each one is given a job, so the kit assigns roles and then moves
@@ -162,6 +168,12 @@ next pin by relevance minus its similarity to everything already kept.</p>
 
 <h2>The output</h2>
 <p>The point of the exercise is the last file, not the boards. The system leaves as code.</p>
+
+<figure><img src="../assets/img/designkit/cover.jpg"
+    alt="Board four of the design kit: the cover, setting the title in the generated serif beside the four-colour palette strip">
+  <figcaption>Board four applies the kit to itself. The serif, the four swatches under the byline and
+  the 2px corner radius are values the pipeline produced, not choices made afterwards &mdash; which is
+  the only real test of whether a generated system holds together.</figcaption></figure>
 
 <pre>:root {
   --color-background: #faf9f7;
