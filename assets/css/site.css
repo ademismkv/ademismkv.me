@@ -162,6 +162,25 @@ section{padding:62px 0}
 footer{padding:34px 0;border-top:2px solid var(--ink);margin-top:40px}
 .fgrid{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}
 .mail{font-size:clamp(20px,2.6vw,30px);font-weight:700;letter-spacing:-.02em}
+
+/* ── contact form: same spec-sheet idiom, hard edges, no rounding ── */
+.cform{margin-top:26px;max-width:680px}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:560px){.frow2{grid-template-columns:1fr}}
+.frow2>*{min-width:0}
+.cform label{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;
+  text-transform:uppercase;color:var(--graphite);margin-bottom:16px}
+.cform input,.cform textarea{display:block;width:100%;margin-top:6px;padding:11px 13px;
+  font:400 16px/1.5 var(--body);color:var(--ink);background:var(--paper);
+  border:2px solid var(--ink);border-radius:0;text-transform:none;letter-spacing:0;
+  -webkit-appearance:none;appearance:none}
+.cform textarea{resize:vertical;min-height:132px}
+.cform input:focus,.cform textarea:focus{outline:3px solid var(--ink);outline-offset:2px}
+.cform input[name="_gotcha"]{position:absolute;left:-9999px;width:1px;height:1px}
+.cform button{font:700 15px/1 var(--body);color:var(--paper);background:var(--ink);
+  border:2px solid var(--ink);border-radius:0;padding:13px 30px;cursor:pointer}
+.cform button:hover{background:var(--paper);color:var(--ink)}
+.fnote{margin-top:12px;font-size:14px;color:var(--graphite)}
 .flinks{display:flex;gap:18px}
 
 /* ── reveal: off. A spec sheet does not animate in. ───── */
