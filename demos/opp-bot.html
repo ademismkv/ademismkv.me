@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opportunity Assistant — Ademi Samakova</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+.note{border:2px solid var(--ink);padding:16px 18px;margin:26px 0}
+.note p{margin:0 0 9px}.note p:last-child{margin:0}
+
+.srcs{display:grid;grid-template-columns:repeat(3,1fr);margin:26px 0;
+  border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.srcs>*{min-width:0}
+.src{padding:14px 20px 16px 0;border-right:1px solid rgba(0,0,0,.2)}
+.src:last-child{border-right:0}
+.src:not(:first-child){padding-left:20px}
+.src b{display:block;font-size:17px;line-height:1.2}
+.src .h{font-family:var(--mono);font-size:13px;color:var(--graphite);margin:3px 0 7px}
+.src .s{font-size:14px;color:var(--graphite)}
+
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:24px 0}
+@media(max-width:860px){.figs{grid-template-columns:1fr}}
+.figs>*{min-width:0}
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block;border:2px solid var(--ink)}
+figcaption{font-size:14px;color:var(--graphite);margin-top:9px;line-height:1.5}
+
+.qbar{display:flex;flex-wrap:wrap;gap:8px;row-gap:8px;margin:22px 0 0}
+.qbar button{font-size:14px}
+.qbar button[aria-pressed="true"]{background:var(--marker);border-color:var(--ink);color:var(--ink)}
+
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--ink);
+  border:2px solid var(--ink);margin-top:18px}
+@media(max-width:760px){.vs{grid-template-columns:1fr}}
+.vs>*{min-width:0}
+.pane{background:var(--paper);padding:0}
+.pane h3{font-size:15px;font-weight:700;padding:11px 15px;margin:0;
+  border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:10px}
+.pane h3 em{font-style:normal;font-family:var(--mono);font-size:13px;font-weight:500}
+.pane.good h3 em{color:var(--up)} .pane.bad h3 em{color:var(--down)}
+.qtext{padding:11px 15px;border-bottom:1px solid rgba(0,0,0,.2);font-size:15px}
+.qtext code{font-size:14px}
+.gate{font-size:13.5px;color:var(--graphite);padding:9px 15px;
+  border-bottom:1px solid rgba(0,0,0,.2)}
+.gate b{font-family:var(--mono);font-weight:500}
+.gate .y{color:var(--up)} .gate .n{color:var(--down)}
+.hit{display:grid;grid-template-columns:30px 56px 1fr;gap:10px;padding:10px 15px;
+  border-bottom:1px solid rgba(0,0,0,.12);font-size:13.5px;line-height:1.5}
+.hit>*{min-width:0}
+.hit .t{overflow-wrap:anywhere}   /* channel posts carry bare URLs */
+.hit:last-child{border-bottom:0}
+.hit .r{font-family:var(--mono);color:var(--graphite)}
+.hit .d{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.hit .t{color:var(--ink)}
+.hit .t span{display:block;color:var(--graphite);font-size:12.5px;margin-top:3px;
+  font-family:var(--mono)}
+.pane.bad .hit .t{color:var(--graphite)}
+
+.scroll{overflow-x:auto;margin:22px 0}
+.scroll table.ev{margin:0;min-width:620px}
+table.ev{width:100%;border-collapse:collapse;margin:22px 0;font-size:14.5px}
+table.ev th,table.ev td{text-align:left;padding:10px 14px 10px 0;
+  border-bottom:1px solid rgba(0,0,0,.2);vertical-align:top}
+table.ev th{font-weight:700;border-bottom:2px solid var(--ink)}
+table.ev td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.ev .bad{color:var(--down)} table.ev .good{color:var(--up)}
+
+.browser{border:2px solid var(--ink);margin-top:18px}
+.bhead{display:flex;flex-wrap:wrap;gap:10px;row-gap:8px;align-items:center;
+  padding:11px 15px;border-bottom:2px solid var(--ink)}
+.bhead input{flex:1;min-width:150px;border:2px solid var(--ink);padding:7px 11px;
+  font:inherit;font-size:14px;background:var(--paper);color:var(--ink);outline:none}
+.bhead input:focus-visible{background:var(--marker)}
+.blist{max-height:430px;overflow:auto}
+.bmsg{padding:12px 15px;border-bottom:1px solid rgba(0,0,0,.12);font-size:14px;line-height:1.55}
+.bmsg:last-child{border-bottom:0}
+.bmsg .meta{font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:4px}
+.bmsg mark{background:var(--marker);color:var(--ink)}
+
+dl.stack{display:grid;grid-template-columns:200px 1fr;gap:0;margin:22px 0 0;
+  border-top:2px solid var(--ink)}
+@media(max-width:620px){dl.stack{grid-template-columns:1fr}}
+dl.stack dt{font-weight:700;padding:11px 14px 11px 0;border-bottom:1px solid rgba(0,0,0,.2)}
+dl.stack dd{margin:0;padding:11px 0;color:var(--graphite);border-bottom:1px solid rgba(0,0,0,.2)}
+@media(max-width:620px){dl.stack dt{border-bottom:0;padding-bottom:0}}
+
+.fix{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--ink);
+  border:2px solid var(--ink);margin:22px 0}
+@media(max-width:760px){.fix{grid-template-columns:1fr}}
+.fix>*{min-width:0}
+.fix .col{background:var(--paper)}
+.fix .col h4{margin:0;font-size:14.5px;font-weight:700;padding:11px 15px;
+  border-bottom:2px solid var(--ink)}
+.fix .col.bad h4{color:var(--down)} .fix .col.good h4{color:var(--up)}
+.fix .row{padding:10px 15px;border-bottom:1px solid rgba(0,0,0,.12);font-size:13.5px;line-height:1.5}
+.fix .row:last-child{border-bottom:0}
+.fix .row em{display:block;font-style:normal;font-family:var(--mono);font-size:12.5px;
+  color:var(--graphite);margin-top:3px}
+.fix .col.bad .row{color:var(--graphite)}
+.delta{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td .was{color:var(--down)} td .now{color:var(--up);font-weight:700}
+
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;background:var(--marker);color:var(--ink)}
+@media(max-width:620px){
+  .srcs{grid-template-columns:1fr}
+  .src{border-right:0;border-bottom:1px solid rgba(0,0,0,.2);padding:13px 0}
+  .src:last-child{border-bottom:0}
+  .src:not(:first-child){padding-left:0}
+  .hit{grid-template-columns:26px 50px 1fr;gap:8px;padding:9px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important}
+}
+</style></head>
+<body><header><div class="wrap bar"><a class="back" href="../index.html">← Ademi Samakova</a>
+<span class="lbl">Opportunity Assistant</span></div></header>
+<main><div class="wrap">
+
+<section class="hero">
+  <div class="tags"><span class="tag">Python</span><span class="tag">FAISS</span>
+    <span class="tag">sentence-transformers</span><span class="tag">LLaMA via Groq</span>
+    <span class="tag">Telegram</span></div>
+  <h1>A retrieval bot over 10,167 scholarship posts, and what happened when I measured it.</h1>
+  <p class="sub">Three Telegram opportunity channels, embedded into a FAISS index and queried by a
+  Telegram bot. I rebuilt the index from the real corpus and ran the real search. The corpus is
+  98.7% Russian and the embedding model reads only English, so the retrieval worked in the one
+  language the posts are not written in. Swapping the model fixes it, and that run is measured
+  here too.</p>
+</section>
+
+<div class="note">
+  <p><b>What is on this page.</b> Every number below comes from running this project's own code over
+  its own <code>data/messages.json</code>: 10,167 messages, re-embedded with the same model the repo
+  specifies, into the same index type, searched with the same <code>k</code>. The retrieval results are
+  the model's actual output, not an illustration.</p>
+  <p>An earlier version of this page described a twelve-message demo corpus, claimed a Supabase store,
+  and said the model answers only from retrieved context. None of those were true of the code. They
+  are corrected here.</p>
+</div>
+
+<h2>Where the messages come from</h2>
+<p>The forwarder reads three public channels, named in the project's configuration. Together they
+reach about 174,000 subscribers, and all three post in Russian.</p>
+
+<div class="srcs">
+  <div class="src"><b>Стадика</b><div class="h">t.me/studyqa</div>
+    <div class="s">156,815 subscribers. Internships, scholarships and study abroad. The largest of the
+    three, and the one most of the corpus comes from.</div></div>
+  <div class="src"><b>Opportunity ladder</b><div class="h">t.me/oopportunity_ladder</div>
+    <div class="s">15,433 subscribers. Volunteering, internships, grants and scholarships, framed as
+    career steps.</div></div>
+  <div class="src"><b>StudyJet</b><div class="h">t.me/studyjet_kg</div>
+    <div class="s">2,049 subscribers. Kyrgyzstani channel sharing scholarships and conferences for
+    school and university students.</div></div>
+</div>
+
+<p>Once a message is stored it becomes a bare string. The corpus keeps no channel name, no date and
+no message id, so nothing downstream can say which channel an answer came from, or how old it is.
+That is a property of the storage format rather than a bug in the search.</p>
+
+<h2>The corpus, measured</h2>
+<div class="figs">
+  <figure><svg id="figLen" viewBox="0 0 520 260" role="img"
+      aria-label="Histogram of message lengths, peaking between 400 and 800 characters"></svg>
+    <figcaption>Message length across all 10,167 posts. Median 678 characters, mean 754, longest
+    5,232. One fifth run past 1,000 characters, which matters later.</figcaption></figure>
+  <figure><svg id="figDist" viewBox="0 0 520 260" role="img"
+      aria-label="Two distance distributions, the Russian query shifted far left of the English one"></svg>
+    <figcaption>L2 distance from one query to all 10,167 vectors. The English query sits where you
+    would expect. The Russian query sits much closer to everything at once, which is the whole
+    problem.</figcaption></figure>
+</div>
+
+<div class="scroll"><table class="ev">
+ <tr><th>Measure</th><th>Value</th><th></th></tr>
+ <tr><td>Messages</td><td class="n">10,167</td><td>7,666,339 characters in total</td></tr>
+ <tr><td>Dominant script</td><td class="n">10,035 Cyrillic</td><td>131 Latin, 1 neither</td></tr>
+ <tr><td>Exact duplicates</td><td class="n">176</td><td>across 152 distinct texts, re-embedded each time</td></tr>
+ <tr><td>Index</td><td class="n">15,616,512 bytes</td><td>10,167 × 384 float32, held in memory</td></tr>
+ <tr><td>Rebuild time</td><td class="n">125.2 s</td><td>on this laptop, batch size 64</td></tr>
+</table></div>
+
+<h2>The search, run for real</h2>
+<p>The same question, asked in English and in Russian, against the same index. Pick a pair.</p>
+
+<div class="qbar" id="qbar" role="group" aria-label="Choose a question"></div>
+<div class="vs" id="vs"></div>
+<p class="lbl" id="vsnote"></p>
+
+<h2>What the run showed</h2>
+
+<h3>The embedding model does not read the language the corpus is written in</h3>
+<p>The repo specifies <code>all-MiniLM-L6-v2</code>, a 384-dimension English model. FAISS itself is
+indifferent to language — it compares vectors and nothing else. The model that makes those vectors is
+not.</p>
+
+<p>What saves the English queries is that these posts are not purely Russian. A post about a Korean
+scholarship carries <span lang="ru">Стипендия на обучение в Корее</span> and also
+<i>Global Korea Scholarship</i>, <i>Gwangju Institute of Science and Technology</i>, a program code
+and a link. The model reads that Latin fraction and ignores the rest, so an English question matches
+the English debris inside a Russian post. It is keyword search wearing a vector costume.</p>
+
+<p>The numbers say so plainly. Across the whole corpus, 17.0% of letters are Latin. The posts an
+English query retrieves run 23.4% to 36.5% Latin — it is seeking out the most English-contaminated
+posts in the file. The posts a Russian query retrieves run 4.2% to 10.4%: the ones with almost no
+Latin, which are the ones the model has nothing to read at all. Those get near-empty vectors, and a
+Russian query, equally unreadable, lands among them. That is why its twenty nearest neighbours are
+simply the shortest messages in the corpus.</p>
+
+<div class="scroll"><table class="ev">
+ <tr><th>Question, asked in Russian</th><th>Mean L2</th><th>Mean length of the 20 hits</th>
+   <th>Latin letters in those hits</th>
+   <th>Hits among the 200 shortest</th><th>Shared with the English version</th></tr>
+ <tr><td>стипендии в Корее</td><td class="n">0.672</td><td class="n">124 chars</td><td class="n bad">9.0%</td>
+   <td class="n bad">20 of 20</td><td class="n bad">0 of 20</td></tr>
+ <tr><td>полная стипендия на магистратуру в Европе</td><td class="n">0.698</td><td class="n">164 chars</td><td class="n bad">10.4%</td>
+   <td class="n bad">18 of 20</td><td class="n bad">0 of 20</td></tr>
+ <tr><td>стажировка для программистов</td><td class="n">0.690</td><td class="n">181 chars</td><td class="n bad">4.2%</td>
+   <td class="n bad">17 of 20</td><td class="n bad">0 of 20</td></tr>
+ <tr><td>The same three, asked in English</td><td class="n">1.082 to 1.376</td>
+   <td class="n good">790 to 1,061 chars</td><td class="n good">23.4% to 36.5%</td>
+   <td class="n good">near zero</td><td class="n">—</td></tr>
+</table></div>
+
+<p>If the ranking were unrelated to length, about 0.39 of twenty hits would fall in the corpus's 200
+shortest messages. Getting 17 to 20 is roughly fifty times that. And the Russian distances are
+<em>smaller</em> than the English ones, so a distance threshold meant to reject weak matches would
+keep the nonsense and discard the real answers.</p>
+
+<p>The fix is a model swap rather than a rewrite: <code>paraphrase-multilingual-MiniLM-L12-v2</code>
+has the same 384 dimensions, so the index type, the search call and the stored vectors' shape all
+stay as they are.</p>
+
+<h3>Retrieval is gated behind eight English phrases</h3>
+<p>Before searching, <code>bot_chat.py</code> checks the question against a fixed list:
+<code>from the channel</code>, <code>recent messages</code>, <code>recent opportunities</code>,
+<code>posted</code>, <code>forwarded</code>, <code>in the channel</code>, <code>show me</code>,
+<code>latest</code>. If none appears, the context string is left empty and the model answers from its
+own weights with no grounding at all.</p>
+<p>Every phrase is English, and the corpus is Russian. A user asking <span lang="ru">какие гранты
+есть</span> never reaches the index. So does a user asking "what scholarships are available", which
+is English but uses none of the eight. The gate was added deliberately — the commit reads
+<i>only use FAISS context if user explicitly asks for channel info</i> — but it is doing more than it
+was meant to.</p>
+
+<h3>Most of what is retrieved never reaches the model</h3>
+<p><code>build_limited_context</code> caps the prompt at 6,000 characters and fills it in rank order,
+stopping at the first message that would overflow. With a median post of 678 characters, twenty
+retrieved messages become seven. For the English Korea query it was seven; for the PhD query, five.
+The other thirteen to fifteen are found, ranked, and then dropped before the model ever sees
+them.</p>
+
+
+<h2>The fix, run the same way</h2>
+<p>The diagnosis is only worth something if the repair is measured too. I swapped a single string
+&mdash; <code>all-MiniLM-L6-v2</code> for <code>paraphrase-multilingual-MiniLM-L12-v2</code> &mdash;
+re-embedded the same 10,167 messages, and ran the same three Russian questions against the same
+<code>IndexFlatL2</code> with the same <code>k</code>. Nothing else changed.</p>
+
+<div class="scroll"><table class="ev">
+ <tr><th>Russian query</th><th>Mean length of the 20 hits</th>
+   <th>Hits among the 200 shortest</th><th>Shared with the English version</th></tr>
+ <tr><td>стипендии в Корее</td>
+   <td class="n"><span class="was">124</span> &rarr; <span class="now">768</span> chars</td>
+   <td class="n"><span class="was">20 of 20</span> &rarr; <span class="now">1 of 20</span></td>
+   <td class="n"><span class="was">0 of 20</span> &rarr; <span class="now">18 of 20</span></td></tr>
+ <tr><td>полная стипендия на магистратуру в Европе</td>
+   <td class="n"><span class="was">164</span> &rarr; <span class="now">812</span> chars</td>
+   <td class="n"><span class="was">18 of 20</span> &rarr; <span class="now">0 of 20</span></td>
+   <td class="n"><span class="was">0 of 20</span> &rarr; <span class="now">8 of 20</span></td></tr>
+ <tr><td>стажировка для программистов</td>
+   <td class="n"><span class="was">181</span> &rarr; <span class="now">774</span> chars</td>
+   <td class="n"><span class="was">17 of 20</span> &rarr; <span class="now">1 of 20</span></td>
+   <td class="n"><span class="was">0 of 20</span> &rarr; <span class="now">5 of 20</span></td></tr>
+</table></div>
+
+<p>The length bias is gone. Russian hits now average 768 to 812 characters against a corpus mean of
+754, where before they averaged 124 to 181. The pathology that defined the old behaviour &mdash;
+seventeen to twenty of every twenty hits drawn from the corpus's 200 shortest messages &mdash; drops
+to zero or one. And the two languages now broadly agree with each other, which they never did once.</p>
+
+<p>Here is the same question, before and after.</p>
+
+<div class="fix">
+  <div class="col bad"><h4>all-MiniLM-L6-v2, asked in Russian</h4>
+    <div class="row">Крутой ивент в Вышке от наших друзей<em>50 characters</em></div>
+    <div class="row">Поступление в китайский университет искусств<em>99 characters</em></div>
+    <div class="row">Стипендии на обучение в Канаде<em>166 characters</em></div>
+    <div class="row">Как написать курсач, несмотря ни на что<em>122 characters</em></div>
+    <div class="row">Все стипендии с дедлайном в августе<em>160 characters</em></div></div>
+  <div class="col good"><h4>Multilingual model, same question</h4>
+    <div class="row">Стипендия на обучение в Корее, Global Korea GKS Scholarship<em>800 characters</em></div>
+    <div class="row">Правительственная стипендия на обучение в Южной Корее<em>784 characters</em></div>
+    <div class="row">Global Korea GKS для бакалавриата 2023<em>1,024 characters</em></div>
+    <div class="row">Последний шанс получить стипендию Global Korea Scholarship<em>442 characters</em></div>
+    <div class="row">Стипендии на обучение в Южной Корее, SUNY Korea<em>358 characters</em></div></div>
+</div>
+
+<p>Five results, five Korean scholarship programmes. The old model returned a livestream
+announcement, a Chinese art university and an essay-writing tip.</p>
+
+<h3>What the swap costs, and what it does not fix</h3>
+<p>Calling it a drop-in is fair about the index and unfair about the input. Both models are 384
+dimensions, so <code>IndexFlatL2(384)</code>, the search call and the stored vector shape are
+untouched. But the multilingual model's context is <b>128 tokens against the old model's 256</b>, so
+every post is truncated twice as hard. With a median post of 678 characters, the model now reads
+less of each one &mdash; it reads it in the right language, which is the trade worth making, but it
+is a trade.</p>
+
+<p>Agreement between the two languages is also uneven: 18 of 20 on the Korea question, 5 of 20 on
+internships. The two languages converging is evidence the embeddings mean something, not proof the
+ranking is right.</p>
+
+<p>Two problems the swap leaves exactly where they were. The <b>keyword gate</b> still tests eight
+English phrases, so a Russian question still never reaches the index no matter how good the index
+has become; that needs the Russian equivalents added, or the gate replaced with a distance
+threshold. And the <b>176 duplicate messages</b> are still embedded and still indexed once each, so
+a query can spend several of its twenty slots on the same text. Both are cheap fixes, and neither is
+done.</p>
+
+<p>Distances are not comparable across the two models &mdash; the multilingual one lands in a
+different range &mdash; so every comparison above is of rank and content, never of raw L2.</p>
+
+<h2>The corpus itself</h2>
+<p>Forty posts drawn from the real file, filtered to those carrying a deadline and a link. Search
+them the way the index cannot.</p>
+
+<div class="browser">
+  <div class="bhead">
+    <label for="bq">Filter</label>
+    <input id="bq" type="search" placeholder="стипендия, Korea, PhD…" autocomplete="off">
+    <span class="lbl" id="bcount"></span>
+  </div>
+  <div class="blist" id="blist"></div>
+</div>
+
+<h2>How it is built</h2>
+<dl class="stack">
+  <dt>Ingest</dt><dd>Telethon pulls channel history; a second Telegram bot accepts forwarded messages and appends them live</dd>
+  <dt>Embedding</dt><dd>sentence-transformers, all-MiniLM-L6-v2, 384 dimensions</dd>
+  <dt>Index</dt><dd>faiss.IndexFlatL2, exhaustive exact search, no quantisation or clustering</dd>
+  <dt>Generation</dt><dd>LLaMA 3 8B through the Groq API, with a system prompt that forbids promotional language</dd>
+  <dt>Interface</dt><dd>python-telegram-bot, two bots sharing one store, Dockerised</dd>
+  <dt>Storage</dt><dd>A JSON file and a FAISS index on disk. There is no database</dd>
+</dl>
+
+<p class="lbl" style="margin-top:30px"><a href="../index.html">All work</a> &nbsp;
+<a href="https://github.com/ademismkv/Telegram-Opp-Bot">github.com/ademismkv/Telegram-Opp-Bot</a></p>
+
+</div></main>
+<footer><div class="wrap"><div class="frow">
+  <span class="lbl">Ademi Samakova</span>
+  <a class="lbl" href="https://github.com/ademismkv">GitHub</a>
+</div></div></footer>
+
+<script>
+const F = (n) => n.toLocaleString('en-US');
+let D = null;
+
+fetch('../assets/js/oppbot-run.json').then(r => r.json()).then(d => { D = d; boot(); });
+
+function svgEl(t, a) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', t);
+  for (const k in a) e.setAttribute(k, a[k]);
+  return e;
+}
+
+/* Both figures are drawn from the measured arrays in oppbot-run.json;
+   no curve here is smoothed or idealised. */
+function drawHist(svg, series, xmax, xlabel) {
+  const W = 520, H = 260, L = 46, R = 12, T = 16, B = 40;
+  const peak = Math.max(...series.flatMap(s => s.bins));
+  const n = series[0].bins.length;
+  const bw = (W - L - R) / n;
+  svg.appendChild(svgEl('rect', {x:0, y:0, width:W, height:H, fill:'#fff'}));
+  for (const s of series) {
+    s.bins.forEach((v, i) => {
+      const h = (H - T - B) * v / peak;
+      svg.appendChild(svgEl('rect', {
+        x: L + i * bw, y: H - B - h, width: Math.max(bw - 1, 1), height: h,
+        fill: s.fill, opacity: s.op || 1
+      }));
+    });
+  }
+  svg.appendChild(svgEl('line', {x1:L, y1:H-B, x2:W-R, y2:H-B, stroke:'#000', 'stroke-width':2}));
+  svg.appendChild(svgEl('line', {x1:L, y1:T, x2:L, y2:H-B, stroke:'#000', 'stroke-width':2}));
+  for (let i = 0; i <= 4; i++) {
+    const x = L + (W - L - R) * i / 4;
+    const t = svgEl('text', {x, y:H-B+17, 'font-size':11, 'text-anchor':'middle',
+      fill:'#565656', 'font-family':'IBM Plex Mono, monospace'});
+    t.textContent = Math.round(xmax * i / 4 * 100) / 100;
+    svg.appendChild(t);
+  }
+  const xl = svgEl('text', {x:(L+W-R)/2, y:H-6, 'font-size':12, 'text-anchor':'middle', fill:'#565656'});
+  xl.textContent = xlabel;
+  svg.appendChild(xl);
+  const yl = svgEl('text', {x:13, y:(T+H-B)/2, 'font-size':12, fill:'#565656',
+    transform:`rotate(-90 13 ${(T+H-B)/2})`, 'text-anchor':'middle'});
+  yl.textContent = 'messages';
+  svg.appendChild(yl);
+  return {L, R, W, H, T, B};
+}
+
+function legend(svg, items, x, y) {
+  items.forEach((it, i) => {
+    svg.appendChild(svgEl('rect', {x, y: y + i*17, width:11, height:11, fill:it.fill, opacity:it.op||1}));
+    const t = svgEl('text', {x: x+16, y: y + i*17 + 10, 'font-size':11.5, fill:'#000'});
+    t.textContent = it.label;
+    svg.appendChild(t);
+  });
+}
+
+function boot() {
+  const fl = document.getElementById('figLen');
+  drawHist(fl, [{bins: D.lenHist.bins, fill:'#000'}], 2000, 'characters per message');
+
+  const fd = document.getElementById('figDist');
+  drawHist(fd, [
+    {bins: D.distHist.en.bins, fill:'#0A6E3C', op:.72},
+    {bins: D.distHist.ru.bins, fill:'#B3261E', op:.62}
+  ], 2.4, 'L2 distance to the query');
+  legend(fd, [
+    {fill:'#0A6E3C', op:.72, label:'asked in English'},
+    {fill:'#B3261E', op:.62, label:'asked in Russian'}
+  ], 62, 24);
+
+  const qbar = document.getElementById('qbar');
+  D.pairs.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.textContent = p.en.q;
+    b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    b.onclick = () => {
+      [...qbar.children].forEach(c => c.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      showPair(i);
+    };
+    qbar.appendChild(b);
+  });
+  showPair(0);
+  renderList('');
+  document.getElementById('bq').addEventListener('input', e => renderList(e.target.value));
+}
+
+function pane(side, o, cls, title) {
+  const hits = o.hits.map(h => `<div class="hit"><div class="r">${h.r}</div>
+    <div class="d">${h.d.toFixed(3)}</div>
+    <div class="t">${esc(h.t)}<span>message ${F(h.i)}, ${F(h.c)} characters</span></div></div>`).join('');
+  return `<div class="pane ${cls}">
+    <h3>${title}<em>mean L2 ${o.meanL2.toFixed(3)}</em></h3>
+    <div class="qtext"><code>${esc(o.q)}</code></div>
+    <div class="gate">Keyword gate: ${o.gate
+      ? '<b class="y">passes</b>, so the search runs'
+      : '<b class="n">skipped</b>, so the real bot never searches at all'}</div>
+    ${hits}</div>`;
+}
+
+function showPair(i) {
+  const p = D.pairs[i];
+  document.getElementById('vs').innerHTML =
+    pane('en', p.en, 'good', 'Asked in English') +
+    pane('ru', p.ru, 'bad', 'Asked in Russian');
+  document.getElementById('vsnote').textContent =
+    `Top 8 of 20 shown. The two result sets share ${p.overlap} of 20 messages. `
+    + `The Russian hits average ${F(p.ru.meanChars)} characters against `
+    + `${F(p.en.meanChars)} for the English, and ${p.ru.inShortest200} of its 20 `
+    + `are among the 200 shortest messages in the corpus.`;
+}
+
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function renderList(q) {
+  const t = q.trim().toLowerCase();
+  const rows = D.sample.filter(m => !t || m.t.toLowerCase().includes(t));
+  document.getElementById('bcount').textContent =
+    `${rows.length} of ${D.sample.length} shown`;
+  document.getElementById('blist').innerHTML = rows.map(m => {
+    let body = esc(m.t);
+    if (t) {
+      const re = new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+      body = body.replace(re, '<mark>$1</mark>');
+    }
+    return `<div class="bmsg"><div class="meta">message ${F(m.i)}, ${F(m.c)} characters</div>${body}</div>`;
+  }).join('') || '<div class="bmsg">Nothing in the sample matches that.</div>';
+}
+</script>
+</body></html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ademi Samakova — things I build in my spare time</title>
+<meta name="description" content="Ademi Samakova — a full-time student at Yonsei with a part-time job, building things in the evenings: matching engines, physics simulation, computer vision and a few bots.">
+<link rel="icon" href="assets/img/pumpkin-icon.svg">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;background:var(--marker);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+
+<header><div class="wrap bar">
+  <a class="sig" href="/" style="text-decoration:none">Ademi <em>Samakova</em></a>
+  <nav>
+    <a href="#work">Work</a><a href="#about">About</a>
+    <a href="https://github.com/ademismkv">GitHub</a><a href="#contact">Contact</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="wrap">
+
+  <section class="hero">
+    <div>
+      <div class="tags"><span class="tag">Seoul</span><span class="tag">UTC+9</span><span class="tag">Yonsei University</span></div>
+      <h1 class="rv hi">Hi! I&rsquo;m Ademi. This is what I build in my spare time.</h1>
+      <p class="sub rv">I&rsquo;m a full-time student at Yonsei &mdash; Nano Science and Engineering,
+        with Computer Science alongside it &mdash; and I work part-time at a vegan restaurant. There
+        isn&rsquo;t much time left after those two, so everything below got made in evenings and
+        weekends. Some of it works. Some only half-works, and I&rsquo;ve said which is which rather
+        than leave those ones out.</p>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="shead rv"><h2>Things I&rsquo;ve built</h2><hr class="rule"><span class="lbl">Twelve of them</span></div>
+    <div class="work">
+
+      <a class="item rv" href="demos/orderbook.html">
+        <div>
+          <div class="ttl">Matching Engine &amp; Exchange Pipeline</div>
+          <p class="desc">A price-time-priority limit order book in C++20, with the pieces around it that an exchange actually needs: an ITCH 5.0 feed handler, a sequencer, pre-trade risk and an execution path. Replayed against 400,391 real Nasdaq events.</p>
+          <div class="tags"><span class="tag live">Live demo</span><span class="tag">C++20</span><span class="tag">Rust</span><span class="tag">ITCH 5.0</span><span class="tag">UDP multicast</span><span class="tag">Lock-free</span></div>
+        </div>
+        <div class="meta">
+          <div class="go">Run the book</div></div>
+      </a>
+      <a class="item rv" href="demos/design-kit.html">
+        <div>
+          <div class="ttl">Design kit from a Pinterest feed</div>
+          <p class="desc">A design system generated from my own feed rather than described in words. Playwright scrolls it, CLIP scores which pins belong, k-means pulls the palette and each colour is pushed until it clears a contrast threshold. The mood scorer got it wrong and the page explains why I overruled it.</p>
+          <div class="tags"><span class="tag demo">Generated output</span><span class="tag">Node</span><span class="tag">Playwright</span><span class="tag">CLIP</span><span class="tag">k-means</span></div>
+        </div>
+        <div class="meta">
+          <div class="go">See the kit</div></div>
+      </a>
+      <a class="item rv" href="demos/crystal-lab.html">
+        <div>
+          <div class="ttl">Crystal Lab</div>
+          <p class="desc">A macOS solid-state physics simulator. Six chapters of Kittel as nineteen interactive labs and five theory pages: 3D lattices, Bragg diffraction, phonons, Fermi surfaces. 54 physics tests pass against known values.</p>
+          <div class="tags"><span class="tag demo">Interactive demo</span><span class="tag">Swift 6</span><span class="tag">SwiftUI</span><span class="tag">Metal</span><span class="tag">17.7k lines</span></div>
+        </div>
+        <div class="meta">
+          <div class="go">Open the lab</div></div>
+      </a>
+      <a class="item rv" href="demos/nomadix.html">
+        <div>
+          <div class="ttl">Nomadix — Kyrgyz ornament reader</div>
+          <p class="desc">A YOLOv8 detector that finds Kyrgyz ornaments in a photograph and returns what they mean, in English, Russian and Kyrgyz. Built over a 48-hour hackathon in Kyrgyzstan. The page shows the model's real output on a real shyrdak, boxes and confidences unedited.</p>
+          <div class="tags"><span class="tag demo">Interactive demo</span><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">YOLOv8</span><span class="tag">Trilingual</span></div>
+        </div>
+        <div class="meta">
+          <div class="go">Try the app</div></div>
+      </a>
+      <a class="item rv" href="demos/opp-bot.html">
+        <div>
+          <div class="ttl">Opportunity Assistant</div>
+          <p class="desc">A Telegram bot over 10,167 scholarship posts, embedded into a FAISS index. I rebuilt the index and measured the retrieval: the posts are 98.7% Russian and the embedding model only reads English, so it works in the one language they are not written in.</p>
+          <div class="tags"><span class="tag demo">Measured run</span><span class="tag">Python</span><span class="tag">FAISS</span><span class="tag">sentence-transformers</span><span class="tag">LLaMA / Groq</span></div>
+        </div>
+        <div class="meta">
+          <div class="go">See the run</div></div>
+      </a>
+      <a class="item rv" href="demos/iris.html">
+        <div>
+          <div class="ttl">Iris</div>
+          <p class="desc">A desktop app that samples the focused window and works out what you were actually doing, not which app was open. Hashes each frame so an idle screen costs nothing, downscales before sending, and keeps the log local. Built with my sister at Sogang in 24 hours at CIS Hackathon Seoul.</p>
+          <div class="tags"><span class="tag award">3rd place, Seoul hackathon</span><span class="tag demo">From the deck</span><span class="tag">Tauri</span><span class="tag">Rust</span><span class="tag">Vision model</span><span class="tag">Groq</span></div>
+        </div>
+        <div class="meta">
+          <div class="go">See the app</div></div>
+      </a>
+      <a class="item rv" href="demos/research-desk.html">
+        <div>
+          <div class="ttl">Research desk, made fail-closed</div>
+          <p class="desc">I used my own research tool, noticed it would publish a paragraph with no source behind it, and changed it to refuse. It now names the paragraph and writes nothing. Includes the report that prompted it, on order book imbalance.</p>
+          <div class="tags"><span class="tag demo">Read the report</span><span class="tag">Python</span><span class="tag">MCP</span><span class="tag">pytest</span></div>
+        </div>
+        <div class="meta">
+          <div class="go">Read it</div></div>
+      </a>
+      <a class="item rv" href="demos/pumpkin-pie.html">
+        <div>
+          <div class="ttl">Pumpkin Pie</div>
+          <p class="desc">A pixel-art space game in Godot 4.7. You fly a pumpkin ship and clear human ships off five planets, Neptune inward to Earth. Each planet has two phases: unarmed and hunted, then armed and hunting.</p>
+          <div class="tags"><span class="tag live">Playable</span><span class="tag">Godot 4.7</span><span class="tag">GDScript</span><span class="tag">Steering AI</span><span class="tag">Blender</span></div>
+        </div>
+        <div class="meta">
+          <div class="go">Play it</div></div>
+      </a>
+      <a class="item rv" href="demos/cethera.html">
+        <div>
+          <div class="ttl">CETHERA Operator Console</div>
+          <p class="desc">An operator console for a rack server running a cryptographic accelerator card. A small agent reads the kernel&rsquo;s own counters and the card&rsquo;s telemetry; the console polls it over an SSH tunnel and lays the crypto data path out end to end.</p>
+          <div class="tags"><span class="tag demo">Interactive demo</span><span class="tag">Python</span><span class="tag">SSH tunnel</span><span class="tag">Real-time</span><span class="tag">Groq</span></div>
+        </div>
+        <div class="meta">
+          <div class="go">Open console</div></div>
+      </a>
+      <a class="item rv" href="demos/blender-mcp.html">
+        <div>
+          <div class="ttl">Blender, driven by an agent</div>
+          <p class="desc">A bridge that lets a language model build 3D scenes in Blender by sending Python over a socket. Model it, light it, render it, look at the render, fix what is wrong. The pumpkin ship came out of it.</p>
+          <div class="tags"><span class="tag">Python</span><span class="tag">Blender</span><span class="tag">MCP bridge</span><span class="tag">3D</span></div>
+        </div>
+        <div class="meta">
+          <div class="go">See renders</div></div>
+      </a>
+      <a class="item rv" href="demos/content-kit.html">
+        <div>
+          <div class="ttl">content-kit — provenance MCP servers</div>
+          <p class="desc">Three Model Context Protocol servers that collect research sources and keep track of where each one came from: Wikipedia with language comparison, YouTube transcripts, and Internet Archive lookups. The research desk above runs on these.</p>
+          <div class="tags"><span class="tag">Python 3.12</span><span class="tag">MCP</span><span class="tag">uv workspace</span><span class="tag">Provenance</span></div>
+        </div>
+        <div class="meta">
+          <div class="go">See the kit</div></div>
+      </a>
+      <a class="item rv" href="https://github.com/ademismkv/Internships-in-APAC-EMEA-2027">
+        <div>
+          <div class="ttl">Internships in APAC &amp; EMEA 2027</div>
+          <p class="desc">A public, auto-updating list of student internships across two regions. It scrapes employers on a schedule and moves closed roles out of the way.</p>
+          <div class="tags"><span class="tag">Python</span><span class="tag">Scraping</span><span class="tag">GitHub Actions</span><span class="tag">Open source</span></div>
+        </div>
+        <div class="meta">
+          <div class="go">View on GitHub</div></div>
+      </a>
+  </div>
+</div></footer>
+
+<script>
+/* No reveal animation and no animated backdrop: a specification sheet
+   presents itself all at once. Kept only so .rv markup stays harmless. */
+document.querySelectorAll('.rv').forEach(el=>el.classList.add('in'));
+</script>
+</body></html>

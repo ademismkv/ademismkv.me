@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nomadix — the ornaments — Ademi Samakova</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+/* ── plates ─────────────────────────────────────────── */
+.langbar{display:flex;align-items:center;gap:10px;margin:0 0 34px;flex-wrap:wrap;row-gap:8px}
+.langbar .lbl{margin-right:4px}
+.plates{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+@media(max-width:860px){.plates{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.plates{grid-template-columns:1fr}}
+.plate{display:grid;grid-template-columns:230px 1fr;gap:26px;align-items:start}
+@media(max-width:620px){.plate{grid-template-columns:1fr;gap:18px}}
+.plate .paper{
+  background:var(--ink);border:1px solid var(--graphite);border-radius:0;padding:14px;
+  box-shadow:0 18px 44px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.35) inset;
+  position:relative}
+.plate-bare{display:block;margin:0}
+.gl.known .alt{color:var(--flame)}
+.gl.known i{font-style:normal;letter-spacing:.1em}
+.plate .paper::after{ /* print tooth */
+  content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.2;
+  background-image:radial-gradient(circle at 1px 1px,rgba(80,70,55,.5) .5px,transparent .5px);
+  background-size:3px 3px}
+.plate .paper img{width:100%;display:block;filter:contrast(1.08) saturate(.92)}
+.plate .no{position:absolute;top:8px;left:11px;font-weight:600;font-size:13px;
+  color:#8A7F6B;z-index:2}
+.plate h3{font-family:var(--display);font-size:30px;font-weight:400;line-height:1.1;margin-bottom:2px}
+.plate .alt{font-weight:600;font-size:13px;
+  color:var(--flame);margin-bottom:13px}
+.plate p{font-size:15.5px;line-height:1.65;color:var(--graphite)}
+.plate .rule{margin:15px 0 0;width:52px}
+
+/* ── glossary ───────────────────────────────────────── */
+.gloss{columns:2;column-gap:46px}
+@media(max-width:860px){.gloss{columns:1}}
+.gl{break-inside:avoid;padding:14px 0;border-bottom:1px solid rgba(38,43,51,.75)}
+.gl b{font-family:var(--display);font-size:20px;font-weight:400;color:var(--ink);
+  display:block;line-height:1.2}
+.gl .alt{font-weight:600;font-size:13px;
+  color:var(--graphite);margin:2px 0 6px;display:block}
+.gl p{font-size:14px;line-height:1.6;color:var(--graphite)}
+.counter{font-weight:600;font-size:13px;color:var(--paper-dim)}
+.swap{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px;
+  color:var(--flame);text-decoration:none;
+  border:1px solid rgba(232,180,101,.4);border-radius:0;padding:8px 13px;transition:.22s}
+.swap:hover{background:rgba(232,180,101,.1)}
+
+/* one focus style and one motion contract, matching the site system */
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;background:var(--marker);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important}
+}
+</style></head>
+<body><header><div class="wrap bar"><a class="back" href="../index.html">← Ademi Samakova</a>
+<span class="lbl">03 / Nomadix — the ornaments</span></div></header>
+<main><div class="wrap">
+
+<div class="dhead">
+  <div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">YOLOv8</span><span class="tag">Docker</span></div>
+  <h1>The ornaments</h1>
+  <p class="sub">Fifty-two Kyrgyz ornaments, each with its name and what it means, in English,
+  Russian and Kyrgyz — and six plates from the reference material the dataset was drawn from.</p>
+  <div class="note"><b>About this page.</b> The quiet version — plates and readings, nothing to
+  operate. The plates below are <b>not captioned with ornament names</b>: they are scans from the
+  source material, and I have no ground-truth label for which ornament each one is. The detector
+  itself does not recognise them — they are line drawings, and it was trained on photographs. Naming
+  them by eye would be a guess dressed up as a result. The same project with a camera mock is at
+  <a href="nomadix.html" style="color:var(--flame)">the interactive demo</a>.</div>
+</div>
+
+<div class="shead" style="margin-bottom:22px"><h2>Plates</h2><hr class="rule"></div>
+<div class="plates" id="plates"></div>
+
+<div class="langbar" style="margin-top:72px">
+  <span class="lbl">Read in</span>
+  <button data-l="en" class="on">English</button>
+  <button data-l="ru">Русский</button>
+  <button data-l="kg">Кыргызча</button>
+  <span class="counter"><span id="n">52</span> readings,
+    <span id="nc">20</span> the detector knows</span>
+</div>
+
+<section style="padding:76px 0 40px">
+  <div class="shead"><h2>The full reading</h2><hr class="rule"></div>
+  <p style="color:var(--graphite);max-width:640px;margin-bottom:26px;line-height:1.65">
+  Every ornament in the collection, with its meaning. The readings are the whole point of the
+  project — the detector's job is only to decide which one you are looking at. The
+  <span style="color:var(--flame)">marked</span> entries are the nineteen the trained model actually
+  has a class for; the rest are catalogued but not yet detectable. (The model has twenty classes —
+  the twentieth, <i>Wing</i>, has no entry in the collection.)</p>
+  <div class="gloss" id="gloss"></div>
+</section>
+
+<section style="padding:30px 0 40px">
+  <div class="shead"><h2>What I built</h2><hr class="rule"></div>
+  <div class="about"><div>
+    <p>Kyrgyz ornaments carry meaning — a clan's strength, the unity of a people, the hospitality of
+    an open palm. That meaning is held by people who know it, and it thins out with each generation
+    that moves to a city.</p>
+    <p>Nomadix puts the reading in a phone camera. A YOLOv8 detector, trained on an annotated ornament
+    dataset, finds the ornament in the frame; a semantic layer maps the detected class onto its
+    cultural reading and returns it in all three languages, so a Kyrgyz grandmother and a visiting
+    tourist read the same object in their own words.</p>
+    <p>I worked on the backend: the FastAPI service, the detection endpoint, the multilingual
+    annotation layer, Docker packaging, CORS for mobile clients, and the photo upload path that
+    quietly collects new training data as people use the app — so the detector improves from real use
+    rather than only from the original dataset.</p>
+  </div>
+  <dl class="stack">
+    <dt>My part</dt><dd>Backend — API, detection endpoint, data layer, packaging</dd>
+    <dt>Detection</dt><dd>YOLOv8, custom-trained on an annotated ornament dataset</dd>
+    <dt>Service</dt><dd>FastAPI, Python, Dockerised, CORS for mobile clients</dd>
+    <dt>Data</dt><dd>52 readings in EN / RU / KY, 20 trained detector classes</dd>
+    <dt>Model</dt><dd>Published at <a href="https://huggingface.co/crowded-mind/Nomadix" style="color:var(--flame)">crowded-mind/Nomadix</a> on Hugging Face</dd>
+    <dt>Team</dt><dd>Group project; the iOS app was called <i>Oymo</i> and ran locally, never publicly released</dd>
+  </dl></div>
+  <p style="margin-top:34px"><a class="swap" href="nomadix.html">See the interactive version</a></p>
+</section>
+</div></main>
+<footer><div class="wrap fgrid"><a class="back" href="../index.html">← All work</a>
+<span class="lbl">52 ornaments, three languages</span></div></footer>
+
+<script>
+const CLASSES=["Besh_barmak","Eagle","Family","Heart","Khan","Life_tree","Man","Mountains",
+  "Ram","River","Salbai","Shield","Tekche","Trilistnik","Trim","Unity","Water","Wave","Woman"];
+const KNOWN=new Set(CLASSES.map(c=>c.toLowerCase()));
+let ORN=[], lang='en';
+const $=i=>document.getElementById(i);
+const pretty=s=>s.replace(/_/g,' ');
+
+fetch('../assets/js/ornaments.json').then(r=>r.json()).then(d=>{
+  ORN=d; $('n').textContent=d.length;
+  $('nc').textContent=d.filter(o=>KNOWN.has(o.name.toLowerCase())).length;
+  plates(); render();
+});
+
+function plates(){
+  // Six scans from the source material. Deliberately uncaptioned: there is no
+  // ground-truth label for these, and the detector does not fire on line art.
+  $('plates').innerHTML=[1,2,3,4,5,6].map((i,k)=>`<figure class="plate plate-bare">
+      <div class="paper"><span class="no">PL. ${String(k+1).padStart(2,'0')}</span>
+        <img src="../assets/img/ornaments/orn${i}.jpg" alt="Ornament plate ${k+1}" loading="lazy"></div>
+    </figure>`).join('');
+}
+function render(){
+  $('gloss').innerHTML=ORN.map(o=>{
+    const known=KNOWN.has(o.name.toLowerCase());
+    return `<div class="gl${known?' known':''}">
+      <b>${pretty(o.label||o.name)}</b>
+      <span class="alt">${pretty(o.name)}${known?', <i>detector class</i>':''}</span>
+      <p>${o[lang]||''}</p>
+    </div>`}).join('');
+}
+document.querySelectorAll('.langbar button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.langbar button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); lang=b.dataset.l; render();
+});
+</script>
+</body></html>

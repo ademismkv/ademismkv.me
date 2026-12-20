@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crystal Lab — Ademi Samakova</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+.labs{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media(max-width:900px){.labs{grid-template-columns:1fr}}
+.lab{background:var(--paper-2);border:2px solid var(--ink);border-radius:0;overflow:hidden}
+.lab h3{font-family:var(--display);font-size:22px;padding:16px 20px 0;font-weight:400}
+.lab .cap{padding:4px 20px 12px;color:var(--graphite);font-size:14px;line-height:1.5}
+.lab canvas{display:block;width:100%;background:var(--paper-2);border-top:2px solid var(--ink);
+  border-bottom:2px solid var(--ink)}
+.lab .ctrls{padding:14px 20px;margin:0}
+.eq{font-family:var(--mono);font-size:13px;color:var(--flame);padding:0 20px 16px}
+.eq .ok{color:var(--crystal)}
+.gal3{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.gal3 img{width:100%;border:2px solid var(--ink);border-radius:0;cursor:zoom-in}
+video{width:100%;border:2px solid var(--ink);border-radius:0;background:#000}
+
+/* one focus style and one motion contract, matching the site system */
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;background:var(--marker);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important}
+}
+</style></head>
+<body><header><div class="wrap bar"><a class="back" href="../index.html">← Ademi Samakova</a>
+<span class="lbl">02 / Crystal Lab</span></div></header>
+<main><div class="wrap">
+<div class="dhead">
+  <div class="tags"><span class="tag">Swift 6</span><span class="tag">SwiftUI</span><span class="tag">Metal</span><span class="tag">macOS</span></div>
+  <h1>Crystal Lab</h1>
+  <p class="sub">A native macOS solid-state physics simulator. Six chapters of Kittel turned into nineteen
+  interactive labs and five theory pages, with every formula derived on screen and the physics held to
+  textbook values by 54 unit tests.</p>
+  <div class="note"><b>About this demo.</b> Crystal Lab is a <b>native Mac app</b> — Swift 6, SwiftUI and
+  Metal — so it cannot run in a browser. The recording below is the real app. The three panels under it are
+  working browser versions of three of its labs, built for this page so you can turn the knobs yourself.</div>
+</div>
+
+<div class="labs" style="grid-template-columns:1.1fr 1fr;margin-bottom:34px">
+  <div>
+    <p class="lbl" style="margin-bottom:10px">The real app — Chapter 6, electrons in metals</p>
+    <video controls poster="../assets/img/crystal_poster.jpg">
+      <source src="../assets/video/crystal_lab_demo.mp4" type="video/mp4"></video>
+  </div>
+  <div>
+    <p class="lbl" style="margin-bottom:10px">Screens from the app</p>
+    <div class="gal3" style="grid-template-columns:1fr 1fr">
+      <img src="../assets/img/01_structure.jpg" alt="3D crystal structure lab">
+      <img src="../assets/img/02_xray.jpg" alt="X-ray diffraction lab">
+      <img src="../assets/img/05_fermi_fill.jpg" alt="Fermi sphere filling">
+      <img src="../assets/img/07_fd_chart.jpg" alt="Fermi-Dirac distribution">
+    </div>
+  </div>
+</div>
+
+<div class="shead"><h2>Three labs, in your browser</h2><hr class="rule"></div>
+<div class="labs">
+
+  <div class="lab">
+    <h3>Bravais lattices</h3>
+    <p class="cap">The repeating unit a crystal is built from. Drag to rotate.</p>
+    <canvas id="c1" width="520" height="340"></canvas>
+    <div class="ctrls">
+      <button data-l="sc" class="on">Simple cubic</button>
+      <button data-l="bcc">Body-centred</button>
+      <button data-l="fcc">Face-centred</button>
+      <span class="pair"><span class="lbl">Cells</span><input type="range" id="n1" min="1" max="4" value="2" style="width:110px"></span>
+    </div>
+    <p class="eq" id="e1">Simple cubic, 1 atom per cell, coordination number 6</p>
+  </div>
+
+  <div class="lab">
+    <h3>Bragg diffraction</h3>
+    <p class="cap">X-rays reflecting off lattice planes. Constructive interference only when
+      <i>nλ = 2d sin θ</i>.</p>
+    <canvas id="c2" width="520" height="340"></canvas>
+    <div class="ctrls">
+      <span class="pair"><span class="lbl">θ</span><input type="range" id="th" min="5" max="85" value="30" style="width:96px"></span>
+      <span class="pair"><span class="lbl">λ</span><input type="range" id="wl" min="40" max="320" value="154" style="width:96px"></span>
+      <span class="pair"><span class="lbl">d</span><input type="range" id="dd" min="80" max="320" value="200" style="width:96px"></span>
+    </div>
+    <p class="eq" id="e2"></p>
+  </div>
+
+  <div class="lab" style="grid-column:1/-1">
+    <h3>Fermi–Dirac distribution</h3>
+    <p class="cap">How electron states fill with energy. At absolute zero it is a cliff at the Fermi
+      energy; heat rounds the edge, and only electrons within about <i>k<sub>B</sub>T</i> of the
+      Fermi level can do anything at all.</p>
+    <canvas id="c3" width="1080" height="320"></canvas>
+    <div class="ctrls">
+      <span class="pair"><span class="lbl">Temperature</span><input type="range" id="T" min="0" max="3000" value="300" style="width:280px"><span class="lbl" id="Tout">300 K</span></span>
+      <span class="lbl" style="margin-left:14px">Metal</span>
+      <button data-m="Na" class="on">Sodium</button><button data-m="Cu">Copper</button><button data-m="Au">Gold</button>
+    </div>
+    <p class="eq" id="e3"></p>
+  </div>
+</div>
+
+<section style="padding:70px 0 40px">
+  <div class="shead"><h2>How it was built</h2><hr class="rule"></div>
+  <div class="about"><div>
+    <p>I am taking Solid State Physics from Kittel, and the subject is hard to picture — reciprocal
+    lattices, phonons, Fermi spheres. I wanted a tool where the physics moves.</p>
+    <p>Crystal Lab turns each chapter into a <b>theory page</b> that builds every idea one step at a time
+    with animated figures, and a set of <b>live labs</b> you can drive: 3D crystal structures, an X-ray beam
+    diffracting by Bragg's law, vibrating atomic chains with heat-map springs, an electron sea filling a
+    Fermi sphere. Every formula gets a derivation showing where it comes from, with each symbol named and
+    its units given.</p>
+    <p>The part I care about most is that <b>the physics is tested</b>. 54 unit tests compare the
+    simulations against textbook values — the Fermi energy of sodium at 3.24 eV, Bragg angles, phonon
+    dispersion, heat capacity, Drude drift, the Hall coefficient. A simulation that looks convincing and
+    is quietly wrong is worse than no simulation.</p>
+    <p>It was built with Claude Code as the implementer and me directing: I chose the physics, judged every
+    figure, and set the rules it had to follow — no overlapping labels, slow calm motion, derive every
+    formula and name every symbol. It checked its own work by opening the running app, clicking through
+    each lab and reading its own screenshots back.</p>
+  </div>
+  <dl class="stack">
+    <dt>Platform</dt><dd>Native macOS, Swift 6, SwiftUI, Metal</dd>
+    <dt>Scope</dt><dd>Kittel chapters 1–6, 19 labs, 5 theory pages</dd>
+    <dt>Size</dt><dd>17,700 lines of Swift</dd>
+    <dt>Correctness</dt><dd>54 physics unit tests against textbook values</dd>
+    <dt>Build</dt><dd>Swift Package Manager, Swift Testing</dd>
+    <dt>Course</dt><dd>Introduction to AI Tools (IID1009-01), Yonsei, Fall 2026</dd>
+  </dl></div>
+</section>
+</div></main>
+<footer><div class="wrap fgrid"><a class="back" href="../index.html">← All work</a>
+<span class="lbl">Swift 6, SwiftUI, Metal</span></div></footer>
+
+<script>
+/* ── 1. Bravais lattice ─────────────────────────────── */
+(function(){
+  const c=document.getElementById('c1'),x=c.getContext('2d');
+  let kind='sc',n=2,ry=0.6,rx=0.45,drag=false,lx=0,ly=0;
+  const INFO={sc:['Simple cubic','1 atom per cell, coordination number 6'],
+              bcc:['Body-centred cubic','2 atoms per cell, coordination number 8'],
+              fcc:['Face-centred cubic','4 atoms per cell, coordination number 12']};
+  function atoms(){
+    const p=[];
+    for(let i=0;i<=n;i++)for(let j=0;j<=n;j++)for(let k=0;k<=n;k++)p.push([i,j,k,0]);
+    if(kind==='bcc')for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++)p.push([i+.5,j+.5,k+.5,1]);
+    if(kind==='fcc')for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++){
+      p.push([i+.5,j+.5,k,1]);p.push([i+.5,j,k+.5,1]);p.push([i,j+.5,k+.5,1]);
+      p.push([i+.5,j+.5,k+1,1]);p.push([i+.5,j+1,k+.5,1]);p.push([i+1,j+.5,k+.5,1]);}
+    return p;
+  }
+  function proj(px,py,pz){
+    const o=n/2; px-=o;py-=o;pz-=o;
+    let X=px*Math.cos(ry)-pz*Math.sin(ry), Z=px*Math.sin(ry)+pz*Math.cos(ry);
+    let Y=py*Math.cos(rx)-Z*Math.sin(rx); Z=py*Math.sin(rx)+Z*Math.cos(rx);
+    const s=240/(5+Z*0.9);
+    return [c.width/2+X*s*1.5, c.height/2+Y*s*1.5, Z, s];
+  }
+  function draw(){
+    x.clearRect(0,0,c.width,c.height);
+    const pts=atoms().map(([a,b,cc,t])=>{const [X,Y,Z,s]=proj(a,b,cc);return{X,Y,Z,s,t,a,b,c:cc}});
+    // cell edges
+    x.strokeStyle='rgba(0,0,0,.30)';x.lineWidth=1;
+    for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){
+      line([i,j,0],[i,j,n]);line([i,0,j],[i,n,j]);line([0,i,j],[n,i,j]);}
+    function line(p,q){const A=proj(...p),B=proj(...q);
+      x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke()}
+    pts.sort((p,q)=>q.Z-p.Z);
+    for(const p of pts){
+      const r=Math.max(2,p.s*0.085);
+      const grd=x.createRadialGradient(p.X-r*.35,p.Y-r*.35,r*.1,p.X,p.Y,r);
+      if(p.t){grd.addColorStop(0,'#4FA894');grd.addColorStop(1,'#0A6E3C')}
+      else{grd.addColorStop(0,'#8A8A8A');grd.addColorStop(1,'#111111')}
+      x.fillStyle=grd;x.beginPath();x.arc(p.X,p.Y,r,0,7);x.fill();
+    }
+  }
+  c.onmousedown=e=>{drag=true;lx=e.clientX;ly=e.clientY};
+  addEventListener('mouseup',()=>drag=false);
+  addEventListener('mousemove',e=>{if(!drag)return;
+    ry+=(e.clientX-lx)*0.01; rx+=(e.clientY-ly)*0.01; lx=e.clientX;ly=e.clientY;draw()});
+  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('[data-l]').forEach(o=>o.classList.remove('on'));
+    b.classList.add('on');kind=b.dataset.l;
+    document.getElementById('e1').textContent=INFO[kind][0]+' — '+INFO[kind][1];draw()});
+  document.getElementById('n1').oninput=e=>{n=+e.target.value;draw()};
+  let t=0;(function spin(){if(!drag){ry+=0.0032;draw()}t++;requestAnimationFrame(spin)})();
+})();
+
+/* ── 2. Bragg ───────────────────────────────────────── */
+(function(){
+  const c=document.getElementById('c2'),x=c.getContext('2d');
+  const $=i=>document.getElementById(i);
+  function draw(){
+    const th=+$('th').value*Math.PI/180, wl=+$('wl').value, d=+$('dd').value;
+    x.clearRect(0,0,c.width,c.height);
+    const planes=[120,120+d*0.42,120+d*0.84];
+    // lattice planes
+    planes.forEach((py,i)=>{
+      x.strokeStyle='rgba(0,0,0,.28)';x.setLineDash([3,4]);x.lineWidth=1;
+      x.beginPath();x.moveTo(20,py);x.lineTo(c.width-20,py);x.stroke();x.setLineDash([]);
+      for(let ax=40;ax<c.width-30;ax+=34){
+        x.fillStyle='rgba(0,0,0,.65)';x.beginPath();x.arc(ax,py,3.4,0,7);x.fill()}
+    });
+    // beams onto first two planes
+    const cx=c.width/2;
+    for(let i=0;i<2;i++){
+      const py=planes[i], dx=160/Math.tan(th);
+      x.strokeStyle=i?'#B3261E':'rgba(179,38,30,.55)';x.lineWidth=1.8;
+      x.beginPath();x.moveTo(cx-dx-i*18,py-160);x.lineTo(cx-i*18,py);x.stroke();
+      x.beginPath();x.moveTo(cx-i*18,py);x.lineTo(cx+dx-i*18,py-160);x.stroke();
+    }
+    // path difference
+    const pd=2*d*0.42*Math.sin(th);      // in canvas units, scaled same as planes
+    const pdReal=2*d*Math.sin(th);
+    const n=pdReal/wl, nearest=Math.round(n), off=Math.abs(n-nearest);
+    const ok=off<0.035&&nearest>=1;
+    x.fillStyle=ok?'rgba(233,255,61,.55)':'transparent';
+    if(ok){x.fillRect(0,0,c.width,c.height)}
+    x.font='12px ui-monospace,monospace';x.fillStyle='#565656';
+    x.fillText('θ = '+(+$('th').value)+'°',24,28);
+    x.fillText('d = '+d+' pm',24,46);
+    x.fillText('λ = '+wl+' pm',24,64);
+    $('e2').innerHTML = ok
+      ? `<span class="ok">2d sin θ = ${pdReal.toFixed(0)} pm = ${nearest}λ — Bragg condition met, n = ${nearest}</span>`
+      : `2d sin θ = ${pdReal.toFixed(0)} pm = ${n.toFixed(2)}λ — not an integer, waves cancel`;
+  }
+  ['th','wl','dd'].forEach(i=>$(i).oninput=draw); draw();
+})();
+
+/* ── 3. Fermi–Dirac ─────────────────────────────────── */
+(function(){
+  const c=document.getElementById('c3'),x=c.getContext('2d');
+  const $=i=>document.getElementById(i);
+  const METAL={Na:{name:'Sodium',Ef:3.24},Cu:{name:'Copper',Ef:7.00},Au:{name:'Gold',Ef:5.53}};
+  let m='Na';
+  const kB=8.617333262e-5; // eV/K
+  function draw(){
+    const T=+$('T').value, Ef=METAL[m].Ef;
+    $('Tout').textContent=T+' K';
+    const W=c.width,H=c.height,L=58,R=24,Tp=24,B=42;
+    x.clearRect(0,0,W,H);
+    const Emax=Ef*2;
+    const px=E=>L+(E/Emax)*(W-L-R), py=f=>Tp+(1-f)*(H-Tp-B);
+    // axes
+    x.strokeStyle='rgba(0,0,0,.9)';x.lineWidth=1;
+    x.beginPath();x.moveTo(L,Tp);x.lineTo(L,H-B);x.lineTo(W-R,H-B);x.stroke();
+    x.font='11px ui-monospace,monospace';x.fillStyle='#565656';
+    for(let f=0;f<=1;f+=0.25){x.fillText(f.toFixed(2),14,py(f)+4);
+      x.strokeStyle='rgba(0,0,0,.16)';x.beginPath();x.moveTo(L,py(f));x.lineTo(W-R,py(f));x.stroke()}
+    for(let E=0;E<=Emax;E+=1){x.fillStyle='#565656';x.fillText(E.toFixed(0),px(E)-3,H-B+16)}
+    x.fillStyle='#565656';x.fillText('energy E  (eV)',W/2-40,H-10);
+    x.save();x.translate(16,H/2+30);x.rotate(-Math.PI/2);x.fillText('occupancy  f(E)',0,0);x.restore();
+    // Ef marker
+    x.strokeStyle='rgba(0,0,0,.45)';x.setLineDash([4,4]);
+    x.beginPath();x.moveTo(px(Ef),Tp);x.lineTo(px(Ef),H-B);x.stroke();x.setLineDash([]);
+    x.fillStyle='#000000';
+    x.fillText('E_F = '+Ef.toFixed(2)+' eV',px(Ef)+7,Tp+14);
+    // curve at T=0 for reference
+    x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=1.4;
+    x.beginPath();x.moveTo(px(0),py(1));x.lineTo(px(Ef),py(1));x.lineTo(px(Ef),py(0));x.lineTo(px(Emax),py(0));x.stroke();
+    // curve at T
+    x.strokeStyle='#B3261E';x.lineWidth=2.4;x.beginPath();
+    for(let i=0;i<=600;i++){
+      const E=Emax*i/600;
+      const f = T<=0 ? (E<Ef?1:(E===Ef?0.5:0)) : 1/(Math.exp((E-Ef)/(kB*T))+1);
+      i?x.lineTo(px(E),py(f)):x.moveTo(px(E),py(f));
+    }
+    x.stroke();
+    // thermal window
+    if(T>0){const w=kB*T;
+      x.fillStyle='rgba(0,0,0,.07)';
+      x.fillRect(px(Ef-2*w),Tp,px(Ef+2*w)-px(Ef-2*w),H-Tp-B);}
+    $('e3').innerHTML=`f(E) = 1 / (e<sup>(E−E_F)/k_BT</sup> + 1)   ${METAL[m].name}, E_F = ${Ef} eV   `+
+      (T<=0?`at T = 0 the distribution is a step: every state below E_F is full`
+           :`k_BT = ${(kB*T*1000).toFixed(1)} meV — only electrons within about that of E_F can be excited`);
+  }
+  $('T').oninput=draw;
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('[data-m]').forEach(o=>o.classList.remove('on'));
+    b.classList.add('on');m=b.dataset.m;draw()});
+  draw();
+})();
+</script>
+</body></html>

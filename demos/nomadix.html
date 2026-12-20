@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nomadix — Ademi Samakova</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+/* ── device frames ───────────────────────────────── */
+.rail{display:flex;gap:26px;overflow-x:auto;padding:4px 0 22px;scroll-snap-type:x mandatory}
+.rail::-webkit-scrollbar{height:6px}
+.rail::-webkit-scrollbar-thumb{background:var(--ink)}
+.dev{flex:none;scroll-snap-align:start;width:218px}
+/* radius here draws a phone, not a style default */
+.dev .fr{width:218px;border-radius:30px;background:#000;padding:7px;
+  box-shadow:0 0 0 1.5px var(--graphite), 0 0 0 4px var(--paper-2), 0 26px 58px rgba(0,0,0,.72)}
+/* the reel frames are 9:16, the screenshots 9:19.5 — letterbox into the phone's own
+   black so every device in the rail is the same height */
+.dev .fr img{display:block;width:100%;aspect-ratio:924/2000;object-fit:contain;
+  background:#000;border-radius:24px}
+.dev .cp{font-weight:600;font-size:13px;
+  color:var(--paper-dim);margin-top:13px;line-height:1.55}
+.dev .cp b{color:var(--flame);font-weight:400}
+
+/* ── the real detection ──────────────────────────── */
+.proof{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start;margin:4px 0 8px;
+  max-width:620px}
+.proof figure{margin:0}
+.proof img{width:100%;display:block;border:2px solid var(--ink)}
+.proof figcaption{font-weight:600;font-size:13px;
+  color:var(--paper-dim);margin-top:12px;line-height:1.6}
+/* the detector output beside the app's own card */
+.cross{display:grid;grid-template-columns:1fr 250px;gap:40px;align-items:start;margin-top:30px}
+@media(max-width:820px){.cross{grid-template-columns:1fr}.proof{max-width:none}}
+.cross .card{border-radius:26px;background:#000;padding:7px;flex:none;
+  box-shadow:0 0 0 1.5px var(--graphite), 0 0 0 4px var(--paper-2), 0 22px 50px rgba(0,0,0,.7)}
+.cross .card img{width:100%;display:block;border-radius:20px}
+.cross .card + p{font-weight:600;font-size:13px;
+  color:var(--paper-dim);margin-top:13px;line-height:1.6}
+
+/* detections drawn to scale from best.pt's own box coordinates */
+.ovl{position:relative;line-height:0;overflow:hidden;border:2px solid var(--ink)}
+.ovl img{width:100%;display:block;border:none;border-radius:0}
+.ovl b.bx{position:absolute;border:2px solid var(--flame);border-radius:0;
+  box-shadow:0 0 0 1px rgba(10,11,13,.75), inset 0 0 0 1px rgba(10,11,13,.5);
+  animation:pop .5s ease both}
+.ovl b.bx.dim{border-color:var(--crystal);border-style:dashed}
+.ovl b.bx>i{position:absolute;top:-19px;left:-2px;background:var(--flame);color:var(--paper-2);
+  font-weight:600;font-size:13px;font-weight:600;font-style:normal;letter-spacing:.02em;
+  padding:2px 6px;border-radius:0;white-space:nowrap;line-height:1.3}
+.ovl b.bx.dim>i{background:var(--crystal)}
+.ovl b.bx.lo>i{top:auto;bottom:-19px}
+.ovl b.bx.rt>i{left:auto;right:-2px}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+
+table.det{width:100%;border-collapse:collapse;margin:22px 0 6px;font-size:14px}
+table.det th{font-weight:600;font-size:13px;
+  color:var(--paper-dim);text-align:left;font-weight:400;padding:0 14px 9px 0;
+  border-bottom:1px solid rgba(154,150,142,.22)}
+table.det td{padding:9px 14px 9px 0;border-bottom:1px solid rgba(154,150,142,.09);color:var(--graphite)}
+table.det td.n{font-family:var(--mono);color:var(--flame);font-size:13px}
+table.det tr:last-child td{border-bottom:none}
+.meter{display:inline-block;width:92px;height:3px;background:rgba(154,150,142,.2);
+  border-radius:0;overflow:hidden;vertical-align:middle;margin-right:9px}
+.meter i{display:block;height:100%;background:var(--flame)}
+
+/* ── readings browser ────────────────────────────── */
+.rd{display:grid;grid-template-columns:230px 1fr;gap:30px;align-items:start;margin-top:4px}
+@media(max-width:760px){.rd{grid-template-columns:1fr}}
+.rdlist{max-height:430px;overflow:auto;border:1px solid rgba(154,150,142,.17);border-radius:0}
+.rdlist::-webkit-scrollbar{width:6px}
+.rdlist::-webkit-scrollbar-thumb{background:rgba(154,150,142,.3);border-radius:0}
+.rdlist button{display:block;width:100%;text-align:left;background:none;border:none;cursor:pointer;
+  padding:9px 14px;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--paper-dim);
+  border-bottom:1px solid rgba(154,150,142,.08);transition:.16s}
+.rdlist button:hover{color:var(--ink);background:rgba(232,180,101,.05)}
+.rdlist button.on{color:var(--flame);background:rgba(232,180,101,.08)}
+.rdlist button .tag{float:right;font-size:8.5px;letter-spacing:.1em;color:var(--crystal);opacity:.8}
+.rdbody{min-height:220px}
+.rdname{font-family:var(--display);font-size:38px;color:var(--ink);line-height:1.05}
+.rdsub{font-weight:600;font-size:13px;
+  color:var(--flame);margin-top:7px}
+.rdlangs{display:flex;gap:7px;margin:19px 0 15px}
+.rdlangs button{font-weight:600;font-size:13px;padding:5px 12px;border-radius:0;
+  border:1px solid rgba(154,150,142,.3);background:transparent;color:var(--paper-dim);cursor:pointer;transition:.18s}
+.rdlangs button.on{background:var(--flame);color:var(--paper-2);border-color:var(--flame)}
+.rdtext{font-size:15px;line-height:1.68;color:var(--graphite);max-width:60ch}
+
+/* one focus style and one motion contract, matching the site system */
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;background:var(--marker);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important}
+}
+</style></head>
+<body><header><div class="wrap bar"><a class="back" href="../index.html">← Ademi Samakova</a>
+<span class="lbl">03 / Nomadix</span></div></header>
+<main><div class="wrap">
+
+<div class="dhead">
+  <div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">YOLOv8</span><span class="tag">Docker</span><span class="tag">SwiftUI</span></div>
+  <h1>Nomadix — Kyrgyz Ornament Reader</h1>
+  <p class="sub">Point a phone at a Kyrgyz ornament and read what it means, in English, Russian or Kyrgyz.
+  Built over a 48-hour hackathon in Kyrgyzstan; the detector still works.</p>
+  <div class="note"><b>What is real here.</b> Every screenshot below is the actual app, built as
+  <b>Oymo</b>. The detection numbers are the real output of the trained model, which I re-ran locally
+  for this page — not a mock. <b>The app was never published to the App Store.</b> It runs locally;
+  the team posted that they hoped to release it once funded, and that funding never came. The model
+  weights are public at
+  <a href="https://huggingface.co/crowded-mind/Nomadix" style="color:var(--flame)">crowded-mind/Nomadix</a>.
+  For the ornament plates and all 52 readings on their own, see
+  <a href="nomadix-plates.html" style="color:var(--flame)">the quiet version of this page</a>.</div>
+</div>
+
+<!-- ── 1. the app ─────────────────────────────────── -->
+<div class="shead"><h2>The app</h2><hr class="rule"></div>
+<p style="color:var(--graphite);max-width:62ch;margin-bottom:26px">Kyrgyz ornaments carry meaning — a clan's
+strength, the unity of a people, the hospitality of an open palm. That meaning is held by people who know
+it, and it thins with each generation that moves to a city. Oymo puts the reading behind a camera.</p>
+
+<div class="rail">
+  <div class="dev"><div class="fr"><img src="../assets/img/nomadix/app-welcome.webp"
+    alt="Oymo welcome screen" loading="lazy"></div>
+    <p class="cp">Welcome. Discover Heritage, unlock Kyrgyz ornaments.</p></div>
+  <div class="dev"><div class="fr"><img src="../assets/img/nomadix/app-disclaimer.webp"
+    alt="Oymo disclaimer screen" loading="lazy"></div>
+    <p class="cp">The disclaimer. A living project, not a final authority.</p></div>
+  <div class="dev"><div class="fr"><img src="../assets/img/nomadix/app-scan.webp"
+    alt="Oymo camera scan screen" loading="lazy"></div>
+    <p class="cp">Scan. Camera, or upload from gallery.</p></div>
+  <div class="dev"><div class="fr"><img src="../assets/img/nomadix/reel-camera.jpg"
+    alt="A shyrdak in the Oymo viewfinder" loading="lazy"></div>
+    <p class="cp">A shyrdak in the frame.</p></div>
+  <div class="dev"><div class="fr"><img src="../assets/img/nomadix/reel-analyzing.jpg"
+    alt="Oymo analysing a shyrdak" loading="lazy"></div>
+    <p class="cp">Analysing cultural patterns.</p></div>
+  <div class="dev"><div class="fr"><img src="../assets/img/nomadix/reel-result.jpg"
+    alt="Oymo detection result" loading="lazy"></div>
+    <p class="cp">The reading. Detected classes, then the combined meaning.</p></div>
+  <div class="dev"><div class="fr"><img src="../assets/img/nomadix/app-result-empty.webp"
+    alt="Oymo empty result with contribution form" loading="lazy"></div>
+    <p class="cp">Nothing found. The app asks the user to teach it.</p></div>
+</div>
+
+<p style="color:var(--graphite);max-width:62ch;font-size:14px;margin:-6px 0 8px">Screen 07 is the part I am
+fondest of. When the detector fails it does not pretend — it says so and opens a form, so the person
+holding the phone can name what the model could not.</p>
+
+<!-- ── 2. the detector, for real ──────────────────── -->
+<div class="shead" style="margin-top:62px"><h2>The detector, run for real</h2><hr class="rule"></div>
+<p style="color:var(--graphite);max-width:62ch;margin-bottom:26px">I pulled the published weights and ran them
+myself on the same shyrdak the app is scanning above. These are the actual boxes and the actual
+confidences — no illustration, no rounding up.</p>
+
+<div class="proof">
+  <figure>
+    <img src="../assets/img/nomadix/detect-source.jpg" alt="Shyrdak felt rug, the input photograph">
+    <figcaption>Input — a shyrdak, the demo photograph</figcaption>
+  </figure>
+  <figure>
+    <div class="ovl" id="ovl">
+      <img src="../assets/img/nomadix/detect-source.jpg" alt="The same rug with the model's detections drawn on">
+    </div>
+    <figcaption>Output — <code>best.pt</code>, conf ≥ 0.25.
+      Boxes redrawn to scale from the model's own coordinates.</figcaption>
+  </figure>
+</div>
+
+<div class="cross">
+<div>
+<table class="det">
+  <tr><th>Class</th><th>Confidence</th><th>Where</th></tr>
+  <tr><td class="n">Unity</td><td><span class="meter"><i style="width:92.1%"></i></span>0.921</td>
+      <td>upper medallion</td></tr>
+  <tr><td class="n">Unity</td><td><span class="meter"><i style="width:92.1%"></i></span>0.921</td>
+      <td>lower medallion</td></tr>
+  <tr><td class="n">Shield</td><td><span class="meter"><i style="width:89.9%"></i></span>0.899</td>
+      <td>bottom panel</td></tr>
+  <tr><td class="n">Mountains</td><td><span class="meter"><i style="width:41.6%"></i></span>0.416</td>
+      <td>right border</td></tr>
+  <tr><td class="n">Mountains</td><td><span class="meter"><i style="width:40.0%"></i></span>0.400</td>
+      <td>left border</td></tr>
+</table>
+<p style="color:var(--graphite);max-width:62ch;font-size:14px;margin-top:14px">The app's own card reads
+<b>Unity ×2, Mountains ×1, Shield ×1</b> — the same four motifs my local run
+found, which is a decent sign the published weights are the ones that shipped.</p>
+<p style="color:var(--graphite);max-width:62ch;font-size:14px;margin-top:12px">Running it also turned up a bug
+worth fixing: the dataset has both <code>Mountains</code> and <code>mountains</code> as separate classes,
+and they fire on the same borders — splitting one motif's confidence across a duplicate label. Merging
+them should lift those border scores well above 0.42 on a retrain.</p>
+</div>
+<div>
+  <div class="card"><img src="../assets/img/nomadix/reel-result.jpg"
+    alt="The app's own result card reading Unity times two, Mountains, Shield" loading="lazy"></div>
+  <p>The app's own card, from the launch reel — the same four motifs</p>
+</div>
+</div>
+
+<!-- ── 3. the readings ────────────────────────────── -->
+<div class="shead" style="margin-top:62px"><h2>The readings</h2><hr class="rule"></div>
+<p style="color:var(--graphite);max-width:62ch;margin-bottom:24px">The semantic layer behind the app: 52
+ornaments, each with its meaning in three languages, so a Kyrgyz grandmother and a visiting tourist read
+the same object in their own. Nineteen of them have a matching detector class; the rest are catalogue
+only. This is the project's real data.</p>
+
+<div class="rd">
+  <div class="rdlist" id="rdlist"></div>
+  <div class="rdbody" id="rdbody"></div>
+</div>
+
+<!-- ── 4. stack ───────────────────────────────────── -->
+<div class="shead" style="margin-top:62px"><h2>How it is built</h2><hr class="rule"></div>
+<dl class="stack">
+  <dt>Detection</dt><dd>YOLOv8, custom-trained, 20 classes, weights public on Hugging Face</dd>
+  <dt>Service</dt><dd>FastAPI, Python, Dockerised, CORS for mobile clients</dd>
+  <dt>Semantics</dt><dd>52 ornaments, EN / RU / KY readings, plus combination meanings</dd>
+  <dt>Client</dt><dd>iOS app — camera capture, gallery upload, result card</dd>
+  <dt>Data loop</dt><dd>Upload endpoint collects new training images from real usage</dd>
+  <dt>Storage</dt><dd>Supabase, S3-compatible object storage</dd>
+  <dt>My role</dt><dd>Backend — API, annotation layer, deployment. Team project.</dd>
+  <dt>Built at</dt><dd>A 48-hour hackathon in Kyrgyzstan</dd>
+  <dt>Status</dt><dd>Ran locally, never released publicly</dd>
+</dl>
+
+</div></main>
+<footer><div class="wrap fgrid"><a class="back" href="../index.html">← All work</a>
+<span class="lbl">Backend built at Nomadix, 2025</span></div></footer>
+
+<script>
+/* The 19 glossary names that have a matching trained detector class.
+   Taken from best.pt's own names map, not from guesswork. */
+const CLASSES=["Besh_barmak","Eagle","Family","Heart","Khan","Life_tree","Man","Mountains",
+  "Ram","River","Salbai","Shield","Tekche","Trilistnik","Trim","Unity","Water","Wave","Woman"];
+const KNOWN=new Set(CLASSES.map(c=>c.toLowerCase()));
+let ORN=[], lang='en', cur=0;
+const $=i=>document.getElementById(i);
+
+/* best.pt, conf >= 0.25, on assets/img/nomadix/detect-source.jpg (165 x 305 px).
+   xyxy exactly as the model returned them — the percentages below are just arithmetic. */
+const IW=165, IH=305;
+const DETS=[
+  {n:'Unity',     c:0.921, box:[31, 50,130,150]},
+  {n:'Unity',     c:0.921, box:[28,156,132,253]},
+  {n:'Shield',    c:0.899, box:[15,252,145,280], lo:true},
+  {n:'Mountains', c:0.416, box:[138,37,157,284], dim:true, rt:true},
+  {n:'Mountains', c:0.400, box:[1, 12, 28,299],  dim:true},
+];
+(function drawDets(){
+  const o=document.getElementById('ovl'); if(!o)return;
+  o.insertAdjacentHTML('beforeend', DETS.map((d,k)=>{
+    const [x1,y1,x2,y2]=d.box;
+    const s=`left:${x1/IW*100}%;top:${y1/IH*100}%;`+
+            `width:${(x2-x1)/IW*100}%;height:${(y2-y1)/IH*100}%;animation-delay:${k*.11}s`;
+    return `<b class="bx${d.dim?' dim':''}${d.lo?' lo':''}${d.rt?' rt':''}" style="${s}">`+
+           `<i>${d.n} ${d.c.toFixed(2)}</i></b>`;
+  }).join(''));
+})();
+
+fetch('../assets/js/ornaments.json').then(r=>r.json()).then(d=>{ORN=d;boot()});
+
+function boot(){
+  $('rdlist').innerHTML=ORN.map((o,i)=>{
+    const det=KNOWN.has((o.name||'').toLowerCase());
+    return `<button data-i="${i}">${(o.label||o.name).replace(/_/g,' ')}`+
+           (det?`<span class="tag">DET</span>`:``)+`</button>`;
+  }).join('');
+  $('rdlist').onclick=e=>{const b=e.target.closest('button'); if(b)pick(+b.dataset.i)};
+  pick(ORN.findIndex(o=>o.name==='Unity')>=0?ORN.findIndex(o=>o.name==='Unity'):0);
+}
+
+function pick(i){
+  cur=i;
+  $('rdlist').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));
+  paint();
+}
+
+function paint(){
+  const o=ORN[cur]; if(!o)return;
+  const det=KNOWN.has((o.name||'').toLowerCase());
+  $('rdbody').innerHTML=`
+    <div class="rdname">${(o.label||o.name).replace(/_/g,' ')}</div>
+    <div class="rdsub">${o.name.replace(/_/g,' ')}${det?', trained detector class':', catalogue only'}</div>
+    <div class="rdlangs">
+      <button data-l="en"${lang==='en'?' class="on"':''}>EN</button>
+      <button data-l="ru"${lang==='ru'?' class="on"':''}>RU</button>
+      <button data-l="kg"${lang==='kg'?' class="on"':''}>KY</button>
+    </div>
+    <div class="rdtext">${o[lang]||o.en||''}</div>`;
+  $('rdbody').querySelectorAll('.rdlangs button').forEach(b=>
+    b.onclick=()=>{lang=b.dataset.l;paint()});
+}
+</script>
+</body></html>

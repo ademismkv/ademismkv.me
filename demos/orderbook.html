@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matching Engine — Ademi Samakova</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+.book{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--ink);border:2px solid var(--ink);border-radius:0;overflow:hidden}
+.side-col{background:var(--paper);padding:0}
+.side-col h3{font-size:14px;font-weight:700;padding:10px 14px;border-bottom:2px solid var(--ink)}
+.side-col.bid h3{color:var(--up)} .side-col.ask h3{color:var(--down)}
+.lvl{display:grid;grid-template-columns:1fr 78px 54px;font-family:var(--mono);font-size:12.5px;
+  padding:5px 14px;position:relative;align-items:center}
+.lvl .bar{position:absolute;left:0;top:0;bottom:0;opacity:.14}
+.bid .bar{background:var(--up)} .ask .bar{background:var(--down)}
+.lvl span{position:relative;z-index:1}
+.lvl .px{color:var(--ink)} .lvl .qty{text-align:right;color:var(--graphite)} .lvl .n{text-align:right;color:var(--graphite);font-size:10.5px}
+.spread{grid-column:1/-1;background:var(--ink);color:var(--paper);text-align:center;
+  padding:8px;font-weight:600;font-size:13px;font-family:var(--mono)}
+.tape{height:300px;overflow:auto;background:var(--paper);border:2px solid var(--ink);border-radius:0}
+.trade{display:grid;grid-template-columns:62px 1fr 72px 56px;font-family:var(--mono);font-size:12px;
+  padding:5px 13px;border-bottom:1px solid rgba(0,0,0,.1);animation:flash .5s}
+@keyframes flash{from{background:var(--marker)}to{background:transparent}}
+.trade .t{color:var(--graphite)} .trade .agg{font-size:10px;letter-spacing:.1em}
+.buy{color:var(--up);font-weight:500} .sell{color:var(--down);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.stat{background:var(--paper);border:2px solid var(--ink);border-radius:0;padding:14px}
+.stat .v{font-size:27px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.stat .k{font-weight:600;font-size:13px;color:var(--paper-dim);margin-top:5px}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.book{grid-template-columns:1fr}.lvl{grid-template-columns:1fr 64px 40px}}
+
+/* one focus style and one motion contract, matching the site system */
+.runs{width:100%;border-collapse:collapse;font-size:14.5px;margin:18px 0}
+.runs th,.runs td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid rgba(0,0,0,.2)}
+.runs th{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
+.runs td{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.runs tr.sum td,.runs tr.sum th{border-bottom:0;border-top:2px solid var(--ink);font-weight:700}
+.wrapx{overflow-x:auto;margin:18px 0}.wrapx .runs{min-width:540px;margin:0}
+.harn{width:100%;border-collapse:collapse;font-size:14.5px}
+.wrapx .harn{min-width:500px;margin:0}
+.harn th{text-align:left;font-weight:700;padding:10px 18px 10px 0;white-space:nowrap;
+  border-bottom:1px solid rgba(0,0,0,.2);vertical-align:top}
+.harn td{padding:10px 0;border-bottom:1px solid rgba(0,0,0,.2);color:var(--graphite);
+  line-height:1.55;vertical-align:top}
+.gap{border:2px solid var(--ink);padding:15px 18px;margin:22px 0}
+.gap h4{margin:0 0 9px;font-size:15px}
+.gap ul{margin:0;padding-left:19px}
+.gap li{font-size:14.5px;line-height:1.6;margin-bottom:5px;color:var(--graphite)}
+.gap li:last-child{margin-bottom:0}
+.gap li b{color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--ink);
+  border:2px solid var(--ink);margin:22px 0}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+.two>*{min-width:0}
+.two .c{background:var(--paper);padding:14px 16px}
+.two .c h4{margin:0 0 4px;font-size:14px;color:var(--graphite)}
+.two .c .big{font-size:27px;line-height:1.15;letter-spacing:-.02em;font-family:var(--mono);
+  font-variant-numeric:tabular-nums}
+.two .c p{margin:7px 0 0;font-size:14px;line-height:1.55;color:var(--graphite)}
+.mprose p{font-size:16px;line-height:1.65;max-width:72ch;margin:0 0 14px}
+.mprose h3{font-size:18px;margin:28px 0 6px}
+
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;background:var(--marker);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important}
+}
+</style></head>
+<body><header><div class="wrap bar"><a class="back" href="../index.html">← Ademi Samakova</a>
+<span class="lbl">01 / Matching engine</span></div></header>
+<main><div class="wrap">
+<div class="dhead">
+  <div class="tags"><span class="tag">C++20</span><span class="tag">Rust</span><span class="tag">ITCH 5.0</span><span class="tag">UDP multicast</span></div>
+  <h1>Matching Engine &amp; Exchange Pipeline</h1>
+  <p class="sub">A price-time-priority limit order book and the exchange pipeline around it. The engine below
+  implements the same matching rules as the C++20 original — best price first, and within a price level,
+  whoever arrived first gets filled first.</p>
+  <div class="note"><b>About this demo.</b> The real engine is C++20 with a Rust sidecar. It replays a
+  full day of real Nasdaq order events &mdash; 400,391 of them &mdash; at 1.19M events/sec with no book
+  invariant violations. This page is a faithful JavaScript implementation of its matching rules so you
+  can watch the book work &mdash; it is not the C++ binary. The throughput numbers below, and the
+  spread around them, are from runs on an Apple M1. Source is
+  <a href="https://github.com/ademismkv/mp-orderbook" style="color:var(--flame)">on GitHub</a>.</div>
+</div>
+
+<div class="ctrls">
+  <button id="run" class="on">▶ Start feed</button>
+  <button id="step">Step once</button>
+  <button id="reset">Reset</button>
+  <span class="pair" style="margin-left:6px"><span class="lbl">Rate</span>
+  <input type="range" id="rate" min="1" max="30" value="9">
+  <span class="lbl" id="rateout">9 / s</span></span>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="v" id="s-orders">0</div><div class="k">orders accepted</div></div>
+  <div class="stat"><div class="v" id="s-trades">0</div><div class="k">trades matched</div></div>
+  <div class="stat"><div class="v" id="s-vol">0</div><div class="k">shares traded</div></div>
+  <div class="stat"><div class="v" id="s-last">—</div><div class="k">last price</div></div>
+</div>
+
+<div class="grid2">
+  <div>
+    <p class="lbl" style="margin-bottom:10px">Order book — depth by level</p>
+    <div class="book">
+      <div class="side-col bid"><h3>Bids</h3><div id="bids"></div></div>
+      <div class="side-col ask"><h3>Asks</h3><div id="asks"></div></div>
+      <div class="spread" id="spread">spread —</div>
+    </div>
+    <p class="lbl" style="margin:22px 0 10px">Add your own order</p>
+    <div class="panel ctrls" style="margin:0">
+      <button id="mkbuy">Buy</button><button id="mksell">Sell</button>
+      <span class="pair"><span class="lbl">Qty</span><input type="range" id="oqty" min="50" max="1000" step="50" value="300" style="width:120px">
+      <span class="lbl" id="oqtyout">300</span></span>
+      <span class="pair"><span class="lbl">Limit</span><input type="range" id="opx" min="9800" max="10200" step="5" value="10000" style="width:120px">
+      <span class="lbl" id="opxout">100.00</span></span>
+    </div>
+  </div>
+  <div>
+    <p class="lbl" style="margin-bottom:10px">Trade tape — price, time priority</p>
+    <div class="tape" id="tape"></div>
+  </div>
+</div>
+
+<section style="padding:70px 0 40px">
+  <div class="shead"><h2>How it matches</h2><hr class="rule"></div>
+  <div class="about"><div>
+    <p>An incoming order walks the opposite side of the book from the best price inward. At each price level
+    the resting orders sit in a FIFO queue, so the order that arrived first is filled first. A marketable
+    order keeps consuming levels until it is filled or until the price would be worse than its limit; whatever
+    is left rests on the book as a new level entry.</p>
+    <p>That rule — <b>price first, then time</b> — is what makes an exchange fair, and it is the part that has
+    to stay correct when you make it fast. The C++20 engine keeps the hot path free of allocation and locks;
+    the Rust sidecar handles FIX parsing and pre-trade risk and is bridged over <code>cxx</code>.</p>
+    <p>The real pipeline around it: an ITCH 5.0 feed handler reading the Nasdaq TotalView format, a sequencer
+    assigning a total order to incoming messages, pre-trade risk, execution reports back to participants, and
+    a market data feed published over UDP multicast to subscribers.</p>
+  </div>
+  <dl class="stack">
+    <dt>Throughput, real data</dt><dd>1.19M events/sec replaying a full Nasdaq day</dd>
+    <dt>Throughput, synthetic</dt><dd>7.50&ndash;7.96M ops/sec over five runs</dd>
+    <dt>Latency, synthetic</dt><dd>p50 42ns, p99 209&ndash;250ns, p99.9 1.17&ndash;1.46&micro;s</dd>
+    <dt>Tested against</dt><dd>400,391 real Nasdaq order events, and 691,421 real ITCH 5.0 messages</dd>
+    <dt>Hot path</dt><dd>C++20 — no allocation, no locks</dd>
+    <dt>Sidecar</dt><dd>Rust — FIX parsing, pre-trade risk, over <code>cxx</code></dd>
+    <dt>Distribution</dt><dd>UDP multicast market data feed</dd>
+    <dt>Documented in</dt><dd>dated devlog, ADR.md, ROADMAP.md</dd>
+  </dl></div>
+</section>
+<section style="padding:10px 0 40px">
+  <div class="shead"><h2>What the throughput number measures</h2><hr class="rule"></div>
+  <div class="mprose">
+
+<p>This page used to say the engine reaches 7.88M orders/sec on 400,391 real Nasdaq events. That
+welded two separate measurements together, and the larger of the two was not taken on the real data
+at all. Here is what each one is.</p>
+
+<div class="two">
+  <div class="c"><h4>Synthetic benchmark</h4><div class="big">7.50&ndash;7.96M</div>
+    <p>ops/sec. Two million randomly generated adds, prices confined to a &plusmn;50-tick band. Adds
+    only &mdash; no cancels, no matching &mdash; and the narrow band means the price window never has
+    to grow. This is the number that was on the page.</p></div>
+  <div class="c"><h4>Real Nasdaq day</h4><div class="big">1.19M</div>
+    <p>events/sec. The full AAPL session of 21 June 2012: 191,015 new orders, 171,126 deletes, 23,658
+    visible executions, 11,332 hidden, 3,260 partial cancels. Six and a half times slower, and the
+    honest headline.</p></div>
+</div>
+
+<p>The gap is not a defect, it is the difference between a microbenchmark and a workload. Real flow
+deletes and executes as well as adding, spans a far wider price range, and made the price window
+rebase once &mdash; the <code>O(n)</code> path the synthetic run never triggers.</p>
+
+<h3>Five consecutive runs, so the noise is visible</h3>
+<p>A single figure hides how much a run moves. These are five back-to-back runs of the same binary on
+the same machine.</p>
+
+<div class="wrapx"><table class="runs">
+ <tr><th>Run</th><th>Throughput</th><th>p50</th><th>p99</th><th>p99.9</th><th>max</th></tr>
+ <tr><td>1</td><td>7.725M</td><td>42ns</td><td>250ns</td><td>1,459ns</td><td>200,625ns</td></tr>
+ <tr><td>2</td><td>7.911M</td><td>42ns</td><td>250ns</td><td>1,208ns</td><td>44,917ns</td></tr>
+ <tr><td>3</td><td>7.503M</td><td>42ns</td><td>250ns</td><td>1,416ns</td><td>539,375ns</td></tr>
+ <tr><td>4</td><td>7.960M</td><td>42ns</td><td>250ns</td><td>1,166ns</td><td>43,667ns</td></tr>
+ <tr><td>5</td><td>7.960M</td><td>42ns</td><td>209ns</td><td>1,167ns</td><td>79,500ns</td></tr>
+ <tr class="sum"><th>spread</th><td>6.1%</td><td>0%</td><td>19.6%</td><td>25.1%</td><td>12.4&times;</td></tr>
+</table></div>
+
+<p>p50 does not move at all across five runs. The maximum moves by a factor of twelve, between 43.7
+and 539 microseconds, on an idle machine. That is the operating system scheduling, not the order
+book &mdash; which is why a worst case does not belong in a headline and the percentiles do.</p>
+
+<h3>The harness</h3>
+<div class="wrapx"><table class="harn">
+ <tr><th>Machine</th><td>Apple M1, 8 cores, macOS 24.6. A laptop, and not a tuned one</td></tr>
+ <tr><th>Build</th><td><code>g++ -std=c++20 -O3</code>, Apple clang 16</td></tr>
+ <tr><th>Timing</th><td><code>std::chrono::steady_clock</code>, percentiles from the repo's own histogram</td></tr>
+ <tr><th>Threading</th><td>One matching thread. The multithreaded figures are separate books on
+   separate symbols, which scale nearly linearly to four because they share no state</td></tr>
+ <tr><th>Synthetic load</th><td>2,000,000 adds, <code>mt19937</code>, prices 10000 &plusmn;50 ticks</td></tr>
+ <tr><th>Real load</th><td>400,391 LOBSTER-format Nasdaq events. 0 parse failures, 0 invariant
+   violations, 13,298 trades over 528,509 shares</td></tr>
+</table></div>
+
+<div class="gap"><h4>What would have to change before calling these publication-grade</h4>
+<ul>
+ <li><b>No core pinning, no isolated cores.</b> Anything else on the machine can interrupt a run &mdash; the 12&times; spread in the max column is that happening</li>
+ <li><b>Turbo and C-states left on.</b> Clock frequency is free to move mid-run</li>
+ <li><b>No cycle counter.</b> <code>steady_clock</code> rather than <code>rdtscp</code>, and no TSC calibration, so single-nanosecond resolution is not really on offer</li>
+ <li><b>A laptop, not a server.</b> No NIC in the path and no exchange feed; everything network-related runs over loopback</li>
+</ul></div>
+
+<p>None of that invalidates the numbers, it bounds them. These are real measurements with disclosed
+limitations taken on a laptop, not latency figures to quote against production exchange hardware. The
+repository's own README has said so the whole time, and reports a range rather than a single figure
+for exactly this reason. This page now does too.</p>
+
+  </div>
+</section>
+
+</div></main>
+<footer><div class="wrap fgrid">
+  <a class="back" href="../index.html">← All work</a>
+  <a class="lbl" href="https://github.com/ademismkv/mp-orderbook">github.com/ademismkv/mp-orderbook</a>
+</div></footer>
+
+<script>
+/* ── price-time-priority matching engine ───────────────────────
+   Prices are integers in cents to keep comparisons exact.      */
+const F=v=>(v/100).toFixed(2);
+class Book{
+  constructor(){this.bids=new Map();this.asks=new Map();this.seq=1;
+    this.orders=0;this.trades=0;this.vol=0;this.last=null;this.tape=[]}
+  best(side){const m=side==='B'?this.bids:this.asks;let b=null;
+    for(const p of m.keys()){if(b===null||(side==='B'?p>b:p<b))b=p}return b}
+  /* returns list of fills */
+  submit(side,px,qty,who){
+    this.orders++;
+    const opp=side==='B'?this.asks:this.bids, fills=[];
+    while(qty>0){
+      const bp=this.best(side==='B'?'S':'B');
+      if(bp===null)break;
+      const crosses = side==='B' ? bp<=px : bp>=px;
+      if(!crosses)break;
+      const q=opp.get(bp);                  // FIFO queue at this level
+      while(qty>0 && q.length){
+        const resting=q[0];
+        const take=Math.min(qty,resting.qty);
+        resting.qty-=take; qty-=take;
+        this.trades++; this.vol+=take; this.last=bp;
+        fills.push({px:bp,qty:take,aggressor:side,t:this.seq++});
+        if(resting.qty===0)q.shift();
+      }
+      if(q.length===0)opp.delete(bp);
+    }
+    if(qty>0){                               // rest the remainder
+      const m=side==='B'?this.bids:this.asks;
+      if(!m.has(px))m.set(px,[]);
+      m.get(px).push({qty,who,t:this.seq++});
+    }
+    for(const f of fills)this.tape.unshift(f);
+    if(this.tape.length>120)this.tape.length=120;
+    return fills;
+  }
+  levels(side,n=9){
+    const m=side==='B'?this.bids:this.asks;
+    return [...m.entries()]
+      .map(([px,q])=>[px,q.reduce((s,o)=>s+o.qty,0),q.length])
+      .sort((a,b)=>side==='B'?b[0]-a[0]:a[0]-b[0]).slice(0,n);
+  }
+}
+let book=new Book();
+const $=id=>document.getElementById(id);
+
+function seed(){
+  for(let i=1;i<=8;i++){
+    book.submit('B',10000-i*5,120+Math.floor(Math.random()*400),'mm');
+    book.submit('S',10000+i*5,120+Math.floor(Math.random()*400),'mm');
+  }
+  book.orders=0;book.trades=0;book.vol=0;book.tape=[];
+}
+function render(){
+  for(const side of ['B','S']){
+    const rows=book.levels(side), el=side==='B'?$('bids'):$('asks');
+    const max=Math.max(1,...rows.map(r=>r[1]));
+    el.innerHTML=rows.map(([px,qty,n])=>
+      `<div class="lvl"><div class="bar" style="width:${qty/max*100}%"></div>
+       <span class="px">${F(px)}</span><span class="qty">${qty.toLocaleString()}</span>
+       <span class="n">${n}</span></div>`).join('')
+      ||`<div class="lvl" style="color:var(--graphite)">— empty —</div>`;
+  }
+  const bb=book.best('B'),ba=book.best('S');
+  $('spread').textContent = (bb&&ba) ? `spread ${F(ba-bb)}   mid ${F((ba+bb)/2)}` : 'spread —';
+  $('s-orders').textContent=book.orders.toLocaleString();
+  $('s-trades').textContent=book.trades.toLocaleString();
+  $('s-vol').textContent=book.vol.toLocaleString();
+  $('s-last').textContent=book.last?F(book.last):'—';
+  $('tape').innerHTML=book.tape.slice(0,40).map(t=>
+    `<div class="trade"><span class="t">#${String(t.t).padStart(4,'0')}</span>
+     <span class="agg ${t.aggressor==='B'?'buy':'sell'}">${t.aggressor==='B'?'BUY ↑':'SELL ↓'}</span>
+     <span style="text-align:right">${F(t.px)}</span>
+     <span style="text-align:right;color:var(--graphite)">${t.qty}</span></div>`).join('')
+    ||`<div class="trade" style="color:var(--graphite)"><span>no trades yet</span></div>`;
+}
+/* a simple flow generator: mostly passive quotes, sometimes an aggressor */
+function tick(){
+  const bb=book.best('B')||9950, ba=book.best('S')||10050, mid=(bb+ba)/2;
+  const r=Math.random();
+  if(r<0.30){ // aggressive order that crosses
+    const side=Math.random()<0.5?'B':'S';
+    book.submit(side, side==='B'?ba+10:bb-10, 50+Math.floor(Math.random()*450),'taker');
+  }else{      // passive quote near the touch
+    const side=Math.random()<0.5?'B':'S';
+    const off=(1+Math.floor(Math.random()*7))*5;
+    book.submit(side, Math.round((side==='B'?mid-off:mid+off)/5)*5,
+                80+Math.floor(Math.random()*420),'mm');
+  }
+  render();
+}
+let timer=null,rate=9;
+function start(){stop();timer=setInterval(tick,1000/rate);$('run').textContent='⏸ Pause';$('run').classList.add('on')}
+function stop(){if(timer)clearInterval(timer);timer=null;$('run').textContent='▶ Start feed';$('run').classList.remove('on')}
+$('run').onclick=()=>timer?stop():start();
+$('step').onclick=()=>{tick()};
+$('reset').onclick=()=>{stop();book=new Book();seed();render()};
+$('rate').oninput=e=>{rate=+e.target.value;$('rateout').textContent=rate+' / s';if(timer)start()};
+$('oqty').oninput=e=>$('oqtyout').textContent=e.target.value;
+$('opx').oninput=e=>$('opxout').textContent=F(+e.target.value);
+$('mkbuy').onclick=()=>{book.submit('B',+$('opx').value,+$('oqty').value,'you');render()};
+$('mksell').onclick=()=>{book.submit('S',+$('opx').value,+$('oqty').value,'you');render()};
+seed();render();start();
+</script>
+</body></html>

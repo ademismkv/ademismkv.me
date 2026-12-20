@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blender, driven by an agent — Ademi Samakova</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+.pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0}
+.st{background:var(--paper-2);border:2px solid var(--ink);border-radius:0;padding:16px;position:relative}
+.st .n{font-weight:600;font-size:13px;color:var(--flame);}
+.st h4{font-family:var(--display);font-size:19px;font-weight:400;margin:7px 0 5px}
+.st p{font-size:13.5px;color:var(--graphite);line-height:1.5}
+.gal4{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.gal4 figure{margin:0;background:var(--paper-2);border:2px solid var(--ink);border-radius:0;overflow:hidden}
+.gal4 img{width:100%;display:block}
+.gal4 figcaption{padding:10px 13px;font-weight:600;font-size:13px;
+  color:var(--paper-dim)}
+@media(max-width:900px){.pipe,.gal4{grid-template-columns:1fr 1fr}}
+
+/* one focus style and one motion contract, matching the site system */
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;background:var(--marker);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important}
+}
+</style></head>
+<body><header><div class="wrap bar"><a class="back" href="../index.html">← Ademi Samakova</a>
+<span class="lbl">09 / Blender MCP</span></div></header>
+<main><div class="wrap">
+<div class="dhead">
+  <div class="tags"><span class="tag">Python</span><span class="tag">Blender</span><span class="tag">MCP bridge</span></div>
+  <h1>Blender, driven by an agent</h1>
+  <p class="sub">A socket bridge that lets a language model build, light and render 3D scenes in Blender —
+  then look at its own render and fix what is wrong.</p>
+</div>
+
+<div class="pipe">
+  <div class="st"><h4>Describe</h4><p>A scene is asked for in words — a snowman, a pumpkin ship — with no manual modelling.</p></div>
+  <div class="st"><h4>Build</h4><p>The bridge sends Python over a socket into a running Blender. Meshes, modifiers, materials, lights, camera.</p></div>
+  <div class="st"><h4>Render &amp; look</h4><p>Blender renders; the image comes back. The model reads its own output instead of assuming it worked.</p></div>
+  <div class="st"><h4>Correct</h4><p>Wrong proportions, flat lighting, a camera inside a mesh — fixed and re-rendered until it reads right.</p></div>
+</div>
+
+<div class="shead" style="margin-top:50px"><h2>Output</h2><hr class="rule"></div>
+<div class="gal4">
+  <figure><img src="../assets/img/snowman_render.png" alt="Rendered snowman"><figcaption>Snowman — final render</figcaption></figure>
+  <figure><img src="../assets/img/snowman_viewport.jpg" alt="Blender viewport"><figcaption>The viewport it was built in</figcaption></figure>
+  <figure><img src="../assets/img/snowman_mcp.jpg" alt="Agent-driven Blender session"><figcaption>The session driving it</figcaption></figure>
+  <figure><img src="../assets/img/pumpkin_front.jpg" alt="Pumpkin ship render, front"><figcaption>Pumpkin ship — front</figcaption></figure>
+  <figure><img src="../assets/img/pumpkin_back.jpg" alt="Pumpkin ship render, rear"><figcaption>Pumpkin ship — rear</figcaption></figure>
+  <figure><img src="../assets/img/pumpkin_pixel.jpg" alt="Sprited pumpkin ship"><figcaption>Sprited for the game</figcaption></figure>
+</div>
+
+<section style="padding:70px 0 40px">
+  <div class="shead"><h2>Why it matters</h2><hr class="rule"></div>
+  <div class="about"><div>
+    <p>The interesting part is not that a model can write Blender Python — it is that it can <b>see the
+    result</b>. Rendering and reading the render closes the loop, so the model catches its own mistakes
+    before showing them to me. Without that step, generated 3D is confidently wrong: cameras inside
+    meshes, lights with nothing to light, proportions that only make sense in code.</p>
+    <p>This is the asset pipeline behind <a href="pumpkin-pie.html" style="color:var(--flame)">Pumpkin
+    Pie</a> — the ship you fly was modelled and rendered here, then turned into the sprite sheet the game
+    animates.</p>
+  </div>
+  <dl class="stack">
+    <dt>Bridge</dt><dd>Python over a socket into a running Blender instance</dd>
+    <dt>Protocol</dt><dd>Model Context Protocol tool surface</dd>
+    <dt>Loop</dt><dd>Build → render → read the image → correct</dd>
+    <dt>Used for</dt><dd>Pumpkin Pie ship assets, course work</dd>
+  </dl></div>
+</section>
+</div></main>
+<footer><div class="wrap fgrid"><a class="back" href="../index.html">← All work</a>
+<span class="lbl">Blender, MCP</span></div></footer>
+</body></html>

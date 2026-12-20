@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design kit from a Pinterest feed — Ademi Samakova</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+.note{border:2px solid var(--ink);padding:16px 18px;margin:26px 0}
+.note p{margin:0 0 9px}.note p:last-child{margin:0}
+
+.pipe{display:grid;grid-template-columns:repeat(4,1fr);margin:26px 0;
+  border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.pipe>*{min-width:0}
+.st{padding:14px 18px 16px 0;border-right:1px solid rgba(0,0,0,.2)}
+.st:last-child{border-right:0}
+.st:not(:first-child){padding-left:18px}
+.st b{display:block;font-size:16px;margin-bottom:5px}
+.st p{margin:0;font-size:14px;color:var(--graphite);line-height:1.5}
+@media(max-width:780px){.pipe{grid-template-columns:1fr 1fr}
+  .st{border-bottom:1px solid rgba(0,0,0,.2)}
+  .st:nth-child(2n){border-right:0} .st:nth-child(2n+1){padding-left:0}
+  .st:nth-child(2n){padding-left:18px}}
+@media(max-width:480px){.pipe{grid-template-columns:1fr}
+  .st{border-right:0;padding-left:0!important}}
+
+figure{margin:30px 0 0}
+figure img{width:100%;display:block;border:2px solid var(--ink)}
+figcaption{font-size:14px;color:var(--graphite);margin-top:9px;line-height:1.55}
+
+.swatches{display:flex;flex-wrap:wrap;margin:22px 0;border:2px solid var(--ink)}
+.sw{flex:1 1 118px;min-width:118px;padding:13px;border-right:1px solid rgba(0,0,0,.2)}
+.sw:last-child{border-right:0}
+.sw .chip{height:52px;border:1px solid rgba(0,0,0,.3);margin-bottom:9px}
+.sw b{display:block;font-size:14px}
+.sw span{display:block;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-top:2px}
+.sw i{display:block;font-style:normal;font-size:12.5px;color:var(--graphite);margin-top:3px}
+
+table.ev{width:100%;border-collapse:collapse;font-size:14.5px}
+.scroll{overflow-x:auto;margin:22px 0}
+.scroll table.ev{min-width:480px}
+table.ev th,table.ev td{text-align:left;padding:10px 14px 10px 0;
+  border-bottom:1px solid rgba(0,0,0,.2);vertical-align:top}
+table.ev th{font-weight:700;border-bottom:2px solid var(--ink)}
+table.ev td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.ev tr.win td{font-weight:700}
+table.ev tr.win td.n{color:var(--down)}
+
+.bars{margin:22px 0}
+.bar{display:grid;grid-template-columns:120px 1fr 44px;gap:12px;align-items:center;
+  padding:6px 0;font-size:14.5px}
+.bar>*{min-width:0}
+.bar .track{height:15px;background:var(--paper-2);border:1px solid rgba(0,0,0,.25)}
+.bar .fill{height:100%;background:var(--ink)}
+.bar.pick .fill{background:var(--marker)}
+.bar .v{font-family:var(--mono);font-size:13.5px;text-align:right}
+.bar.pick b{font-weight:700}
+@media(max-width:520px){.bar{grid-template-columns:92px 1fr 36px;gap:8px;font-size:13.5px}}
+
+pre{background:var(--paper-2);border:2px solid var(--ink);padding:16px;overflow:auto;
+  font-size:13px;line-height:1.6;max-width:100%}
+
+dl.stack{display:grid;grid-template-columns:200px 1fr;margin:22px 0 0;border-top:2px solid var(--ink)}
+@media(max-width:620px){dl.stack{grid-template-columns:1fr}}
+dl.stack dt{font-weight:700;padding:11px 14px 11px 0;border-bottom:1px solid rgba(0,0,0,.2)}
+dl.stack dd{margin:0;padding:11px 0;color:var(--graphite);border-bottom:1px solid rgba(0,0,0,.2)}
+@media(max-width:620px){dl.stack dt{border-bottom:0;padding-bottom:0}}
+
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;background:var(--marker);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important}
+}
+</style></head>
+<body><header><div class="wrap bar"><a class="back" href="../index.html">← Ademi Samakova</a>
+<span class="lbl">Design kit</span></div></header>
+<main><div class="wrap">
+
+<section class="hero">
+  <div class="tags"><span class="tag">Node</span><span class="tag">Playwright</span>
+    <span class="tag">CLIP</span><span class="tag">k-means</span><span class="tag">Canvas</span></div>
+  <h1>A design system generated from my own Pinterest feed.</h1>
+  <p class="sub">The feed, not saved boards. I never save pins, so what Pinterest shows me is a
+  better record of what I like than anything I would write down. The pipeline reads 306 pins,
+  clusters their pixels, scores their mood, and prints a palette, a type scale and a token file.</p>
+</section>
+
+<div class="pipe">
+  <div class="st"><b>Scrape</b><p>Playwright drives a real browser with my own login and scrolls the
+    home feed, collecting pins on every step because Pinterest drops them once they leave the screen.</p></div>
+  <div class="st"><b>Curate</b><p>CLIP scores each pin for how well it fits, duplicates go by
+    perceptual hash, and MMR keeps the set varied rather than ten versions of the same jacket.</p></div>
+  <div class="st"><b>Analyse</b><p>k-means over the sampled pixels gives eight clusters. Those become
+    seven named roles, each forced to clear a contrast threshold.</p></div>
+  <div class="st"><b>Render</b><p>Canvas and HTML draw four boards at 1920×1200, exported as PNG, as
+    one PDF, and as a token file in CSS and JSON.</p></div>
+</div>
+
+<h2>What the pixels decided</h2>
+<p>306 pins, 56 images sampled at 64,512 pixels in total, k-means with k=8 on luma-weighted RGB.
+Clusters are only swatches until each one is given a job, so the kit assigns roles and then moves
+each colour until it earns its place.</p>
+
+<div class="swatches">
+  <div class="sw"><div class="chip" style="background:#faf9f7"></div><b>Background</b><span>#FAF9F7</span></div>
+  <div class="sw"><div class="chip" style="background:#ecebe9"></div><b>Surface</b><span>#ECEBE9</span></div>
+  <div class="sw"><div class="chip" style="background:#0b0a0a"></div><b>Ink</b><span>#0B0A0A</span><i>18.9:1 on background</i></div>
+  <div class="sw"><div class="chip" style="background:#777675"></div><b>Muted</b><span>#777675</span><i>4.3:1 on background</i></div>
+  <div class="sw"><div class="chip" style="background:#9a5937"></div><b>Accent</b><span>#9A5937</span><i>5.2:1 on background</i></div>
+  <div class="sw"><div class="chip" style="background:#3d3531"></div><b>Support</b><span>#3D3531</span><i>11.4:1 on background</i></div>
+  <div class="sw"><div class="chip" style="background:#545d5f"></div><b>Support</b><span>#545D5F</span><i>6.4:1 on background</i></div>
+</div>
+
+<p>Ink is pushed dark until it clears 7:1 against the background, which is the AAA threshold. Accent
+is darkened until it clears 3:1, the minimum for a UI component. Support colours have to sit at an
+RGB distance over 45 from everything already chosen — a rule added after one run produced a support
+colour identical to the background.</p>
+
+<figure><img src="../assets/img/designkit/palette.png"
+    alt="The generated palette board: seven colour roles with hex values and contrast ratios, above the raw k-means clusters sized by share of pixels">
+  <figcaption>Board two of four, as the pipeline rendered it. The strip along the bottom is the raw
+  cluster output, each band's width set by its share of sampled pixels.</figcaption></figure>
+
+<h2>Where the scoring was wrong, and I overruled it</h2>
+<p>Mood is scored by counting keywords in pin descriptions. It picked <b>playful</b>, nearly twice the
+runner-up. I shipped <b>vintage</b> instead.</p>
+
+<div class="bars" id="bars"></div>
+
+<p>The scorer was not broken; it was measuring the wrong thing. Those playful hits come from subject
+matter: twenty descriptions mentioning cats, plus Snoopy and a run of memes. But the rule that mood
+feeds into is about how a board <em>looks</em>, and the pixels say the opposite — 37% near-black and
+charcoal, the rest browns, cream and olive, with rust the only saturated colour. The feed is leather
+bombers, flight jackets, Nordic knits, Marshall headphones, motorcycles and film grain. That is
+vintage, whatever the captions say.</p>
+
+<p>So the type and shape rules follow vintage, and the playfulness stays where it actually lives, in
+the pictures rather than in the furniture. A keyword counter reads what a picture is <i>of</i>. It
+cannot read what a picture is <i>like</i>.</p>
+
+<figure><img src="../assets/img/designkit/type.png"
+    alt="The generated type and components board: a Didot type scale, a card with two buttons, and the top keywords from the feed as tags">
+  <figcaption>Board three. The tag row near the bottom is the evidence for the override, printed on
+  the board itself: cat, dog, cartoon. Subject matter, not surface.</figcaption></figure>
+
+<h2>Which pins earn a place</h2>
+<p>A second pass runs CLIP locally and scores every pin before any of them reach the boards.</p>
+
+<div class="scroll"><table class="ev">
+ <tr><th>Step</th><th>Pins</th><th></th></tr>
+ <tr><td>Promoted pins skipped while scrolling</td><td class="n">2</td><td>ads say who paid, not what I like</td></tr>
+ <tr><td>Carousel repeats skipped</td><td class="n">76</td><td>same caption, same pin</td></tr>
+ <tr><td>Downloaded</td><td class="n">346</td><td></td></tr>
+ <tr><td>Visual duplicates removed</td><td class="n">2</td><td>perceptual hash within 6 bits of 64</td></tr>
+ <tr><td>Unique pins analysed</td><td class="n">300</td><td></td></tr>
+ <tr><td>Kept</td><td class="n">90</td><td>30% of what the feed offered</td></tr>
+</table></div>
+
+<p>Relevance is a weighted sum: how nostalgic the image looks against how modern, how clearly it
+belongs to one of ten themes, how close its average colour sits to the palette, minus penalties for
+screenshots, infographics and beauty close-ups. Then quotas rebalance it, so no theme takes more than
+18% and vintage fashion is capped at 10%, and inside each theme maximal marginal relevance picks the
+next pin by relevance minus its similarity to everything already kept.</p>
+
+<h2>The output</h2>
+<p>The point of the exercise is the last file, not the boards. The system leaves as code.</p>
+
+<pre>:root {
+  --color-background: #faf9f7;
+  --color-surface:    #ecebe9;
+  --color-ink:        #0b0a0a;
+  --color-muted:      #777675;
+  --color-accent:     #9a5937;
+  --color-support1:   #3d3531;
+  --color-support2:   #545d5f;
+  --font-display: Didot, "Bodoni 72", Baskerville, Georgia, serif;
+  --font-body:    Georgia, Baskerville, serif;
+  --radius: 2px;
+}</pre>
+
+<p>Every font is already on macOS, so the boards render offline with no web-font licence to worry
+about.</p>
+
+<div class="note">
+  <p><b>About the images.</b> The moodboard and cover boards are built from pins, which are other
+  people's photographs, so they are not published here. The two boards above are generated output:
+  colour, type and layout the pipeline produced.</p>
+  <p>The scraper runs on my own machine against my own account, and the pins it downloads stay
+  there. Pinterest has no public API that reaches a personal feed, which is why it works this way.</p>
+</div>
+
+<h2>How it is built</h2>
+<dl class="stack">
+  <dt>Scraping</dt><dd>Playwright with a persistent profile, so the login happens once</dd>
+  <dt>Semantics</dt><dd>CLIP, Xenova/clip-vit-base-patch32, run locally</dd>
+  <dt>Colour</dt><dd>k-means, k=8, luma-weighted RGB at 0.30/0.59/0.11</dd>
+  <dt>Deduplication</dt><dd>Difference hash, 64 bits, threshold 6</dd>
+  <dt>Diversity</dt><dd>Maximal marginal relevance inside each theme quota</dd>
+  <dt>Rendering</dt><dd>Canvas for pixels, HTML and CSS for layout, exported to PNG and PDF</dd>
+  <dt>Dependencies</dt><dd>Node and Playwright. Nothing else</dd>
+</dl>
+
+<p class="lbl" style="margin-top:30px"><a href="../index.html">All work</a></p>
+
+</div></main>
+<footer><div class="wrap"><div class="frow">
+  <span class="lbl">Ademi Samakova</span>
+  <a class="lbl" href="https://github.com/ademismkv">GitHub</a>
+</div></div></footer>
+
+<script>
+/* Real scores from TASTE_REPORT.md, generated by build.js on 2026-11-29. */
+const MOODS = [
+  ['playful', 35, false], ['vintage', 19, true], ['nature', 15, false],
+  ['moody', 13, false], ['tech', 12, false], ['minimal', 1, false]
+];
+const max = Math.max(...MOODS.map(m => m[1]));
+document.getElementById('bars').innerHTML = MOODS.map(([name, v, pick]) => `
+  <div class="bar${pick ? ' pick' : ''}">
+    <div>${pick ? '<b>' + name + '</b>' : name}</div>
+    <div class="track"><div class="fill" style="width:${(v / max * 100).toFixed(1)}%"></div></div>
+    <div class="v">${v}</div>
+  </div>`).join('') +
+  '<p class="lbl" style="margin-top:10px">Keyword hits per mood. The highlighted row is the one I shipped.</p>';
+</script>
+</body></html>

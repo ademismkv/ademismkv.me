@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iris — Ademi Samakova</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+.note{border:2px solid var(--ink);padding:16px 18px;margin:26px 0}
+.note p{margin:0 0 9px}.note p:last-child{margin:0}
+
+figure{margin:30px 0 0}
+figure img{width:100%;display:block;border:2px solid var(--ink)}
+figcaption{font-size:14px;color:var(--graphite);margin-top:9px;line-height:1.55}
+
+.counts{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0;
+  border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.counts>*{min-width:0}
+.ct{padding:14px 18px 15px 0;border-right:1px solid rgba(0,0,0,.2)}
+.ct:last-child{border-right:0}
+.ct:not(:first-child){padding-left:18px}
+.ct b{display:block;font-size:26px;line-height:1.1;letter-spacing:-.02em}
+.ct span{display:block;font-size:14px;color:var(--graphite);margin-top:4px}
+@media(max-width:620px){.counts{grid-template-columns:1fr}
+  .ct{border-right:0;border-bottom:1px solid rgba(0,0,0,.2);padding:12px 0}
+  .ct:last-child{border-bottom:0}}
+
+.vs2{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--ink);
+  border:2px solid var(--ink);margin:22px 0}
+@media(max-width:660px){.vs2{grid-template-columns:1fr}}
+.vs2>*{min-width:0}
+.vs2 .c{background:var(--paper);padding:13px 15px}
+.vs2 .c h4{margin:0 0 8px;font-size:14px}
+.vs2 .c.dull h4{color:var(--graphite)} .vs2 .c.sharp h4{color:var(--up)}
+.vs2 .c p{margin:0;font-size:15px;line-height:1.6}
+.vs2 .c.dull p{color:var(--graphite)}
+
+.scroll{overflow-x:auto;margin:22px 0}
+table.ev{width:100%;border-collapse:collapse;font-size:14.5px}
+.scroll table.ev{min-width:500px}
+table.ev th,table.ev td{text-align:left;padding:10px 14px 10px 0;
+  border-bottom:1px solid rgba(0,0,0,.2);vertical-align:top}
+table.ev th{font-weight:700;border-bottom:2px solid var(--ink)}
+table.ev td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+ul.road{list-style:none;padding:0;margin:18px 0 0}
+ul.road li{padding:10px 0 10px 24px;border-bottom:1px solid rgba(0,0,0,.2);
+  font-size:15px;line-height:1.55;position:relative;color:var(--graphite)}
+ul.road li:last-child{border-bottom:0}
+ul.road li::before{content:"";position:absolute;left:0;top:17px;
+  width:10px;height:10px;border:2px solid var(--graphite)}
+ul.road li b{color:var(--ink)}
+
+dl.stack{display:grid;grid-template-columns:200px 1fr;margin:22px 0 0;border-top:2px solid var(--ink)}
+@media(max-width:620px){dl.stack{grid-template-columns:1fr}}
+dl.stack dt{font-weight:700;padding:11px 14px 11px 0;border-bottom:1px solid rgba(0,0,0,.2)}
+dl.stack dd{margin:0;padding:11px 0;color:var(--graphite);border-bottom:1px solid rgba(0,0,0,.2)}
+@media(max-width:620px){dl.stack dt{border-bottom:0;padding-bottom:0}}
+
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;background:var(--marker);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important}
+}
+</style></head>
+<body><header><div class="wrap bar"><a class="back" href="../index.html">← Ademi Samakova</a>
+<span class="lbl">Iris</span></div></header>
+<main><div class="wrap">
+
+<section class="hero">
+  <div class="tags"><span class="tag">Tauri</span><span class="tag">Rust</span>
+    <span class="tag">Vision model</span><span class="tag">Groq</span><span class="tag">Local-first</span></div>
+  <h1>A desktop app that watches what you actually did, and writes the day up for you.</h1>
+  <p class="sub">Iris samples the focused window, works out what the activity <em>was</em> rather
+  than which app was open, and turns a day of that into a report. Built with my sister at Sogang
+  while I was at Yonsei, in 24 hours at CIS Hackathon Seoul, where it took third place.</p>
+</section>
+
+<div class="note">
+  <p><b>What this page is built from.</b> I no longer have the Iris source, so everything here comes
+  from the project's own pitch deck: four screenshots of the running app, and the technical choices
+  it states. The numbers below are the ones visible in those screenshots, from one real session.</p>
+  <p>The deck also makes forward-looking claims about pricing and integrations. Those were plans,
+  not built things, and they are kept separate at the bottom. There is a deck at all because the
+  event ran a startup format &mdash; find a real problem first, prototype second, pitch at the end
+  &mdash; so every team shipped a business case alongside the build.</p>
+</div>
+
+<h2>The idea</h2>
+<p>Time trackers tell you that you spent four hours in your editor. That is not what you did. The
+interesting unit is the task, and the task is visible on screen but not in any log.</p>
+
+<div class="vs2">
+  <div class="c dull"><h4>What a tracker records</h4>
+    <p>VS&nbsp;Code — 4h 12m<br>Chrome — 2h 30m<br>Gmail — 48m</p></div>
+  <div class="c sharp"><h4>What Iris records</h4>
+    <p>Fixing auth bug in VS&nbsp;Code<br>Drafting email to HR in Gmail<br>Writing proposal, Chromium GSoC</p></div>
+</div>
+
+<p>Getting from the left to the right means reading the screen, which is both the whole idea and the
+reason the design is mostly about restraint.</p>
+
+<h2>The app, as it ran</h2>
+
+<figure><img src="../assets/img/iris/monitor.png"
+    alt="The Iris monitor view: Live Vision sampling every 3 seconds, restricted to Chrome and Cursor, showing a detected Google search described as article read">
+  <figcaption>The monitor. Vision samples every three seconds, and only while the focused app is one
+  you listed — here Chrome and Cursor. The detected activity is written as an app, an action and a
+  topic.</figcaption></figure>
+
+<figure><img src="../assets/img/iris/activity.png"
+    alt="The Iris activity log: 127 filterable entries, each with an app, an action tag, a topic and a timestamp">
+  <figcaption>The log. Each row is an app, an action and what the action was about, with a
+  timestamp. Filterable and exportable, and the app logs its own use alongside everything else,
+  which is the right call for something that watches you.</figcaption></figure>
+
+<div class="counts">
+  <div class="ct"><b>127</b><span>events captured in the session shown</span></div>
+  <div class="ct"><b>24</b><span>distinct contexts, Google and the New York Times among them</span></div>
+  <div class="ct"><b>363m</b><span>session length</span></div>
+</div>
+
+<figure><img src="../assets/img/iris/report.png"
+    alt="The Iris report view: a generated summary headed Hey, here's what you did, listing the day's work by task">
+  <figcaption>The report, generated from those 127 events by Llama 4 Scout. It names the files
+  worked on rather than the editor they were open in.</figcaption></figure>
+
+<h2>The parts worth copying</h2>
+<p>Screen capture on a loop is easy to build and expensive to run, in money, battery and trust. The
+three decisions below are what make it tolerable, and they are the engineering content of the
+project.</p>
+
+<div class="scroll"><table class="ev">
+ <tr><th>Decision</th><th>Why it matters</th></tr>
+ <tr><td>Hash the frame, wake on change</td><td>A SHA-256 of the capture decides whether anything
+   happened. An idle screen costs a hash instead of a model call, so the expensive path only runs
+   when the picture actually differs</td></tr>
+ <tr><td>Downscale to 768p before sending</td><td>Vision pricing follows resolution. The deck puts
+   an active working day at 10 to 20 cents of API, which is the difference between a tool you leave
+   running and one you turn off</td></tr>
+ <tr><td>Hold frames in RAM, log locally</td><td>Captures are processed and dropped rather than
+   written to disk, and the log stays on the machine. Nothing leaves except what goes to the
+   model</td></tr>
+ <tr><td>Gate on the focused app</td><td>You list the apps worth watching. Everything else is never
+   captured at all, which is a cheaper and more honest privacy control than filtering after the
+   fact</td></tr>
+</table></div>
+
+<p>Tauri and Rust carry the capture loop so the thing sitting in your menu bar all day is not itself
+the reason your fans spin up.</p>
+
+<h2>What it does not do yet</h2>
+<p>From the deck's roadmap. None of this is built, and the page would be dishonest if it implied
+otherwise.</p>
+<ul class="road">
+  <li><b>Semantic search over your own history</b>, so the log is something you ask questions of rather than scroll</li>
+  <li><b>A shared knowledge base</b> assembled from a whole team's activity</li>
+  <li><b>Larger cloud models</b> for deeper summaries than a local-first budget allows</li>
+  <li><b>Export into Jira, Notion and Linear</b>, so a report closes tickets instead of describing them</li>
+</ul>
+<p>The deck also sketches a free and paid split, with a hosted vector database behind the paid tier.
+That is a business plan, not a feature.</p>
+
+<h2>How it is built</h2>
+<dl class="stack">
+  <dt>Shell</dt><dd>Tauri with a Rust core, chosen for a small resident footprint</dd>
+  <dt>Capture</dt><dd>Screen sampling every three seconds, gated on the focused application</dd>
+  <dt>Change detection</dt><dd>SHA-256 over the frame, so an unchanged screen costs nothing</dd>
+  <dt>Vision and summary</dt><dd>Llama 4 Scout 17B through Groq</dd>
+  <dt>Cost control</dt><dd>Frames downscaled to 768p before they are sent</dd>
+  <dt>Storage</dt><dd>Frames held in memory, event log written locally</dd>
+  <dt>Team</dt><dd>My sister, at Sogang University, and me</dd>
+  <dt>Built at</dt><dd>CIS Hackathon Seoul, 2&ndash;3 May 2026, Kwangwoon University &mdash;
+    24 hours, third of 120+ participants. Prize fund sponsored by Habsida</dd>
+</dl>
+
+<p class="lbl" style="margin-top:30px"><a href="../index.html">All work</a></p>
+
+</div></main>
+<footer><div class="wrap"><div class="frow">
+  <span class="lbl">Ademi Samakova</span>
+  <a class="lbl" href="https://github.com/ademismkv">GitHub</a>
+</div></div></footer>
+</body></html>

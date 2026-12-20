@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research desk, made fail-closed — Ademi Samakova</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+.note{border:2px solid var(--ink);padding:16px 18px;margin:26px 0}
+.note p{margin:0 0 9px}.note p:last-child{margin:0}
+
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--ink);
+  border:2px solid var(--ink);margin:24px 0}
+@media(max-width:700px){.ba{grid-template-columns:1fr}}
+.ba>*{min-width:0}
+.ba section{background:var(--paper);padding:0}
+.ba h3{margin:0;font-size:15px;padding:11px 15px;border-bottom:2px solid var(--ink)}
+.ba .b{padding:13px 15px;font-size:14.5px;line-height:1.6;color:var(--graphite)}
+.ba .b b{color:var(--ink)}
+.ba section.before h3{color:var(--down)}
+.ba section.after h3{color:var(--up)}
+
+pre{background:var(--paper-2);border:2px solid var(--ink);padding:16px;overflow:auto;
+  font-size:13px;line-height:1.6;max-width:100%}
+pre.err{border-left:10px solid var(--down)}
+pre.diff .add{color:var(--up)} pre.diff .del{color:var(--down)}
+
+.scroll{overflow-x:auto;margin:22px 0}
+table.ev{width:100%;border-collapse:collapse;font-size:14.5px}
+.scroll table.ev{min-width:520px}
+table.ev th,table.ev td{text-align:left;padding:10px 14px 10px 0;
+  border-bottom:1px solid rgba(0,0,0,.2);vertical-align:top}
+table.ev th{font-weight:700;border-bottom:2px solid var(--ink)}
+table.ev td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.ev td.no{color:var(--down)} table.ev td.yes{color:var(--up)}
+
+.counts{display:grid;grid-template-columns:repeat(4,1fr);margin:24px 0;
+  border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.counts>*{min-width:0}
+.ct{padding:14px 18px 15px 0;border-right:1px solid rgba(0,0,0,.2)}
+.ct:last-child{border-right:0}
+.ct:not(:first-child){padding-left:18px}
+.ct b{display:block;font-size:25px;line-height:1.1;letter-spacing:-.02em}
+.ct span{display:block;font-size:14px;color:var(--graphite);margin-top:4px}
+@media(max-width:620px){.counts{grid-template-columns:1fr 1fr}
+  .ct{border-bottom:1px solid rgba(0,0,0,.2)}
+  .ct:nth-child(2n){border-right:0} .ct:nth-child(2n+1){padding-left:0}}
+
+.embed{border:2px solid var(--ink);margin:18px 0}
+.embed .eh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  padding:10px 15px;border-bottom:2px solid var(--ink);font-size:14px}
+.embed iframe{width:100%;height:560px;border:0;display:block;background:var(--paper)}
+
+dl.stack{display:grid;grid-template-columns:210px 1fr;margin:22px 0 0;border-top:2px solid var(--ink)}
+@media(max-width:620px){dl.stack{grid-template-columns:1fr}}
+dl.stack dt{font-weight:700;padding:11px 14px 11px 0;border-bottom:1px solid rgba(0,0,0,.2)}
+dl.stack dd{margin:0;padding:11px 0;color:var(--graphite);border-bottom:1px solid rgba(0,0,0,.2)}
+@media(max-width:620px){dl.stack dt{border-bottom:0;padding-bottom:0}}
+
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;background:var(--marker);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important}
+}
+</style></head>
+<body><header><div class="wrap bar"><a class="back" href="../index.html">← Ademi Samakova</a>
+<span class="lbl">Research desk</span></div></header>
+<main><div class="wrap">
+
+<section class="hero">
+  <div class="tags"><span class="tag">Python</span><span class="tag">MCP</span>
+    <span class="tag">pytest</span><span class="tag">Wikipedia</span><span class="tag">Internet Archive</span></div>
+  <h1>My research tool would publish a claim with nothing behind it. Now it refuses.</h1>
+  <p class="sub">The research desk in my content kit gathers sources and writes a report where every
+  claim carries a passage id. An uncited paragraph used to be marked and published anyway. It now
+  stops the write and names the paragraph.</p>
+</section>
+
+<h2>The change</h2>
+<div class="ba">
+  <section class="before"><h3>Before</h3>
+    <div class="b">A paragraph with no citation was flagged in the output and the report was
+    written anyway. The warning sat inside the very document it was warning about, which is the one
+    place nobody checks. <b>An unsupported claim shipped looking like a finding.</b></div></section>
+  <section class="after"><h3>After</h3>
+    <div class="b">The tool refuses. It names the offending paragraph, quotes its opening, and
+    writes no file at all. <b>Passing <code>allow_uncited=true</code> restores the old behaviour</b>,
+    so the escape hatch exists but you have to ask for it on purpose.</div></section>
+</div>
+
+<p>A tool whose entire premise is that every claim traces back to a collected source should not have
+a quiet path for claims that do not. The right failure is nothing at all, and loudly.</p>
+
+<pre class="err">1 paragraph(s) have no citation, so the report was NOT written (nothing
+unsupported gets published). Cite each one with a passage id like [S2.p1],
+or move the uncited sentences out of the prose. First: Queue position is
+clearly a decisive edge in every market and always has been, w… — or call
+again with allow_uncited=true to publish them marked as unsupported.</pre>
+
+<p>The check reuses the kit's own <code>cited_ids</code> and mirrors the prose test already inside
+<code>validate_answer</code>, so the rule and the report's own count of uncited paragraphs cannot
+drift apart as the code changes. Bullets and lines under sixty characters are not prose, so a list
+never trips it.</p>
+
+<pre class="diff"><span class="add">+def _uncited_prose(ans: Answer) -> list[str]:</span>
+<span class="add">+    blocks = [ans.summary, *(sec.body for sec in ans.sections)]</span>
+<span class="add">+    paras  = [p for t in blocks for p in re.split(r"\n\s*\n", t) if p.strip()]</span>
+<span class="add">+    prose  = [p for p in paras if not p.lstrip().startswith(("- ", "* ")) and len(p) > 60]</span>
+<span class="add">+    return [p for p in prose if not cited_ids(p)]</span></pre>
+
+<p>Four cases are covered by an offline test in the kit's own suite: it refuses an uncited
+paragraph, publishes a fully cited answer, ignores bullets and short lines, and counts multiple
+orphans rather than stopping at the first.</p>
+
+<h2>The report it produced</h2>
+<p>I ran the desk on a question from the other end of my work, the one the matching engine is built
+around.</p>
+
+<div class="note"><p><b>Can limit order book imbalance and queue position predict short-term price
+moves in modern electronic markets?</b></p>
+<p>Yes, but only over very short horizons. On liquid Nasdaq names, bid/ask queue imbalance is a
+statistically significant one-tick-ahead predictor of mid-price direction, and stronger for
+large-tick stocks than small-tick ones. It is the other face of the trade-off a liquidity provider
+already lives with, adverse selection against expected waiting cost, and the edge is bounded by
+market impact and by queue priority that other people are racing you for.</p></div>
+
+<div class="counts">
+  <div class="ct"><b>10</b><span>sources gathered in parallel, 6 Wikipedia and 4 from the Internet Archive</span></div>
+  <div class="ct"><b>29</b><span>citable passages extracted</span></div>
+  <div class="ct"><b>14</b><span>passages actually cited in the answer</span></div>
+  <div class="ct"><b>8</b><span>of the 10 sources earned a citation</span></div>
+</div>
+
+<h3>The gatherer is noisy, and that is the point</h3>
+<p>Two of the ten sources were never cited. One is an article on efficiency wages. The other is a
+list of episodes of a 1995 science fiction series, which a Wikipedia search returned for a query
+about limit orders. Both were fetched, both were passage-split, and neither reached the answer,
+because a passage only enters the report by being cited and every id is checked against the run.</p>
+
+<div class="scroll"><table class="ev">
+ <tr><th>Source</th><th>Where from</th><th>Cited</th></tr>
+ <tr><td>Queue Imbalance as a One-Tick-Ahead Price Predictor</td><td>Internet Archive</td><td class="yes">yes</td></tr>
+ <tr><td>Latency and liquidity provision in a limit order book</td><td>Internet Archive</td><td class="yes">yes</td></tr>
+ <tr><td>On the design of sell-side limit and market order tactics</td><td>Internet Archive</td><td class="yes">yes</td></tr>
+ <tr><td>An empirical behavioural order-driven model with price limit</td><td>Internet Archive</td><td class="yes">yes</td></tr>
+ <tr><td>Order flow trading, Market impact, High-frequency trading, Market microstructure</td><td>Wikipedia</td><td class="yes">yes</td></tr>
+ <tr><td>Efficiency wage</td><td>Wikipedia</td><td class="no">never cited</td></tr>
+ <tr><td>List of The Outer Limits (1995 TV series) episodes</td><td>Wikipedia</td><td class="no">never cited</td></tr>
+</table></div>
+
+<h3>What the report admits it cannot say</h3>
+<p>The four most relevant papers came back from the Internet Archive as abstracts with no full text.
+So effect sizes, out-of-sample results and whether any of it survives fees are simply not in the
+evidence, and the report says so in its own limitations section rather than writing around the
+hole.</p>
+
+<div class="embed">
+  <div class="eh"><span>The generated report, one self-contained file</span>
+    <a href="../assets/reports/lob-imbalance.html">Open it on its own</a></div>
+  <iframe src="../assets/reports/lob-imbalance.html" title="Generated research report on limit order book imbalance"
+    loading="lazy"></iframe>
+</div>
+
+<h2>How it is built</h2>
+<dl class="stack">
+  <dt>Interface</dt><dd>Model Context Protocol server, part of my content kit</dd>
+  <dt>Sources</dt><dd>Wikipedia and the Internet Archive, gathered in parallel</dd>
+  <dt>Citation unit</dt><dd>A passage id such as [S2.p1], checked against the run that produced it</dd>
+  <dt>The rule</dt><dd>Any uncited prose paragraph refuses the write, unless allow_uncited is passed</dd>
+  <dt>Tests</dt><dd>Offline, in the kit's own pytest suite</dd>
+  <dt>Output</dt><dd>One HTML file with no external requests, so it opens offline</dd>
+</dl>
+
+<p class="lbl" style="margin-top:30px"><a href="../index.html">All work</a> &nbsp;
+<a href="content-kit.html">The content kit these servers belong to</a></p>
+
+</div></main>
+<footer><div class="wrap"><div class="frow">
+  <span class="lbl">Ademi Samakova</span>
+  <a class="lbl" href="https://github.com/ademismkv">GitHub</a>
+</div></div></footer>
+</body></html>

@@ -1,0 +1,7 @@
+.DS_Store
+*.swp
+node_modules/
+
+# working notes and local dev config: never published
+MORNING.md
+.claude/

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pumpkin Pie — Ademi Samakova</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+.gamewrap{position:relative;max-width:960px;margin:0 auto;border:2px solid var(--ink);
+  border-radius:0;overflow:hidden;background:var(--paper-2);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#cv{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}
+.keys{display:flex;gap:26px;flex-wrap:wrap;justify-content:center;margin:20px 0 0}
+.key{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;
+  letter-spacing:.1em;color:var(--paper-dim)}
+.key kbd{background:var(--paper-2);border:2px solid var(--ink);border-bottom-width:2px;
+  border-radius:0;padding:3px 7px;color:var(--ink);font-weight:600;font-size:13px}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.shots img{width:100%;border:2px solid var(--ink);border-radius:0;background:var(--paper-2)}
+
+/* one focus style and one motion contract, matching the site system */
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;background:var(--marker);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important}
+}
+</style></head>
+<body><header><div class="wrap bar"><a class="back" href="../index.html">← Ademi Samakova</a>
+<span class="lbl">04 / Pumpkin Pie</span></div></header>
+<main><div class="wrap">
+<div class="dhead">
+  <div class="tags"><span class="tag">Godot 4.7</span><span class="tag">GDScript</span><span class="tag">Blender</span></div>
+  <h1>Pumpkin Pie</h1>
+  <p class="sub">Fly a pumpkin ship and clear the human fleet off five planets, Neptune inward to Earth.
+  Click the game to start.</p>
+  <div class="note"><b>About this demo.</b> The game is built in <b>Godot 4.7</b>. This browser version is a
+  port of the real GDScript to canvas — the same arena, the same five levels and timings, the same steering
+  and separation behaviour, and the <b>actual ship sprites</b> from the game, which were modelled in Blender.
+  A Godot web export needs the engine's export templates, which I did not download tonight.</div>
+</div>
+
+<div class="gamewrap"><canvas id="cv" width="960" height="540"></canvas></div>
+
+<div class="keys">
+  <span class="key"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows — fly</span>
+  <span class="key"><kbd>Space</kbd> — shoot / advance</span>
+  <span class="key"><kbd>E</kbd> — drop a block</span>
+</div>
+
+<section style="padding:70px 0 40px">
+  <div class="shead"><h2>How it plays</h2><hr class="rule"></div>
+  <div class="about">
+    <div>
+      <p>Each planet runs in two phases. In <b>RUN</b> you have no guns — the human ships hunt you and all
+      you can do is fly and put blocks between you and them. When the clock turns over, <b>HUNT</b> begins:
+      your guns come online, the ships turn and flee, and you have a shrinking window to destroy every one
+      of them. The run gets longer and the hunt gets shorter the deeper into the system you go — eighty
+      seconds of running and eighteen to finish it, by the time you reach Earth.</p>
+      <p>The ships are not on rails. Each one steers toward where the pumpkin is <i>going</i> rather than
+      where it is, pushes away from its neighbours so the pack spreads instead of stacking into one line,
+      and rounds obstacles rather than grinding along their faces. When they are frightened they bias
+      sideways, because a cornered ship still has to go somewhere.</p>
+      <p>Your shots aim themselves at the nearest ship, so flying is the whole skill. Bigger ships take
+      more than one hit and flash white each time, so a three-hit kill still reads as progress.</p>
+    </div>
+    <dl class="stack">
+      <dt>Engine</dt><dd>Godot 4.7, GDScript, Forward+ renderer</dd>
+      <dt>Arena</dt><dd>960 × 540, closed box with destructible cover</dd>
+      <dt>Levels</dt><dd>Neptune, Saturn, Jupiter, Mars, Earth</dd>
+      <dt>Enemy AI</dt><dd>Lead pursuit, separation steering, wall and block avoidance</dd>
+      <dt>Ship classes</dt><dd>Eight, from a 1-hit gnat to a 3-hit falcon</dd>
+      <dt>Art</dt><dd>Modelled and rendered in Blender, then sprited</dd>
+    </dl>
+  </div>
+  <div class="shots">
+    <img src="../assets/img/pumpkin_front.jpg" alt="Pumpkin ship, front render">
+    <img src="../assets/img/pumpkin_back.jpg" alt="Pumpkin ship, rear render">
+    <img src="../assets/img/pumpkin_pixel.jpg" alt="Pumpkin ship sprited">
+    <img src="../assets/img/ship_34.png" alt="Ship three-quarter view">
+  </div>
+</section>
+</div></main>
+<footer><div class="wrap fgrid"><a class="back" href="../index.html">← All work</a>
+<span class="lbl">Godot 4.7, ported to canvas for the web</span></div></footer>
+
+<script>
+/* ──────────────────────────────────────────────────────────────
+   Pumpkin Pie — canvas port of the Godot 4.7 original.
+   Constants below are the real ones from the GDScript.
+   ────────────────────────────────────────────────────────────── */
+const W=960,H=540, cv=document.getElementById('cv'), g=cv.getContext('2d');
+g.imageSmoothingEnabled=false;
+
+const IMG={}, NEED=['pumpkin_ship_thrust_4f','plasma-teal-4f','explosion-32-8f','laser-rose',
+  'gnat-slate','wren-slate','sparrow-slate','kestrel-slate','moth-slate','heron-slate',
+  'tortoise-slate','falcon-slate','title_logo'];
+let loaded=0;
+NEED.forEach(n=>{const i=new Image();i.onload=()=>{if(++loaded===NEED.length)ready()};
+  i.onerror=()=>{if(++loaded===NEED.length)ready()};i.src=`../assets/img/game/${n}.png`;IMG[n]=i});
+
+/* real tables from game.gd */
+const TYPES=[
+ {t:'gnat-slate',r:11,spd:138,pts:150,hp:1},{t:'wren-slate',r:12,spd:132,pts:140,hp:1},
+ {t:'sparrow-slate',r:14,spd:126,pts:120,hp:1},{t:'kestrel-slate',r:15,spd:130,pts:180,hp:2},
+ {t:'moth-slate',r:15,spd:118,pts:170,hp:2},{t:'heron-slate',r:18,spd:108,pts:190,hp:2},
+ {t:'tortoise-slate',r:20,spd:100,pts:240,hp:3},{t:'falcon-slate',r:23,spd:114,pts:260,hp:3}];
+const LEVELS=[
+ {name:'NEPTUNE',blurb:'The far edge of the system.',enemies:3,flee:40,hunt:30,walls:2,speed:1.00,types:3,col:'#3C6E9E'},
+ {name:'SATURN', blurb:'Hiding in the rings.',      enemies:5,flee:50,hunt:27,walls:3,speed:1.08,types:4,col:'#C2A15C'},
+ {name:'JUPITER',blurb:'Their biggest shipyard.',   enemies:7,flee:60,hunt:24,walls:4,speed:1.16,types:6,col:'#B5764B'},
+ {name:'MARS',   blurb:'Their last staging post.',  enemies:9,flee:70,hunt:21,walls:5,speed:1.24,types:7,col:'#A3493A'},
+ {name:'EARTH',  blurb:'Where it started.',         enemies:11,flee:80,hunt:18,walls:6,speed:1.35,types:8,col:'#3F7F6B'}];
+
+/* player constants — player.gd */
+const ACCEL=1000, MAXSPD=260, DRAG=3.2, COOLDOWN=0.28, MARGIN=26, BODY=17;
+/* enemy constants — enemy.gd */
+const TURN=3.6, SEPARATION=64, LEAD=0.38, SCARED=0.85;
+const WALL_COOLDOWN=10, WALL_LIFE=6, WALL_LONG=116, WALL_THICK=32, WALL_AHEAD=54;
+
+const keys={};
+addEventListener('keydown',e=>{if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();
+  keys[e.key.toLowerCase()]=true; if(e.key===' ')press()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+cv.addEventListener('click',()=>{cv.focus();if(S.state!=='play')press()});
+
+let S={}, stars=[];
+function reset(){
+  S={state:'title',level:0,lives:5,score:0,phase:'flee',left:0,
+     px:W/2,py:H/2,vx:0,vy:0,rot:0,cd:0,inv:0,thrust:0,
+     enemies:[],shots:[],booms:[],blocks:[],wallcd:0,msg:'',flash:0};
+  stars=Array.from({length:150},()=>({x:Math.random()*W,y:Math.random()*H,
+    z:Math.random()*2+0.3,s:Math.random()*1.4+0.3}));
+}
+function startLevel(i){
+  const L=LEVELS[i];
+  S.level=i;S.phase='flee';S.left=L.flee;S.enemies=[];S.shots=[];S.blocks=[];
+  S.px=W/2;S.py=H/2;S.vx=S.vy=0;S.inv=2.5;S.wallcd=0;
+  for(let k=0;k<L.enemies;k++){
+    const t=TYPES[Math.floor(Math.random()*L.types)];
+    let x,y,tries=0;
+    do{x=60+Math.random()*(W-120);y=60+Math.random()*(H-120);tries++}
+    while(Math.hypot(x-S.px,y-S.py)<220&&tries<40);
+    const a=Math.random()*Math.PI*2;
+    S.enemies.push({...t,x,y,vx:Math.cos(a)*t.spd,vy:Math.sin(a)*t.spd,
+      rot:0,hp:t.hp,flash:0,fire:1.6+Math.random()*2,scared:false,ph:Math.random()*6});
+  }
+  // static cover blocks
+  for(let k=0;k<L.walls;k++){
+    const w=70+Math.random()*90, h=24+Math.random()*60;
+    S.blocks.push({x:60+Math.random()*(W-120-w),y:60+Math.random()*(H-120-h),w,h,life:Infinity});
+  }
+  S.state='play';
+}
+function press(){
+  if(S.state==='title'){startLevel(0);return}
+  if(S.state==='brief'){startLevel(S.level);return}
+  if(S.state==='over'||S.state==='won'){reset();S.state='title';return}
+}
+function boom(x,y,sc=1){S.booms.push({x,y,t:0,sc})}
+
+function step(dt){
+  if(S.state!=='play')return;
+  const L=LEVELS[S.level];
+  S.left-=dt;
+  if(S.inv>0)S.inv-=dt;
+  if(S.wallcd>0)S.wallcd-=dt;
+
+  if(S.left<=0){
+    if(S.phase==='flee'){S.phase='hunt';S.left=L.hunt;S.enemies.forEach(e=>e.scared=true);S.flash=.6}
+    else{ // ran out of hunt time
+      S.lives--; S.flash=.6;
+      if(S.lives<=0){S.state='over';return}
+      startLevel(S.level); return;
+    }
+  }
+
+  /* ── player ── */
+  let dx=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0);
+  let dy=(keys['s']||keys['arrowdown']?1:0)-(keys['w']||keys['arrowup']?1:0);
+  const thrusting=dx||dy;
+  if(thrusting){const m=Math.hypot(dx,dy);S.vx+=dx/m*ACCEL*dt;S.vy+=dy/m*ACCEL*dt}
+  const k=Math.min(DRAG*dt,1); S.vx-=S.vx*k; S.vy-=S.vy*k;
+  const sp=Math.hypot(S.vx,S.vy);
+  if(sp>MAXSPD){S.vx=S.vx/sp*MAXSPD;S.vy=S.vy/sp*MAXSPD}
+  S.px=clamp(S.px+S.vx*dt,MARGIN,W-MARGIN); S.py=clamp(S.py+S.vy*dt,MARGIN,H-MARGIN);
+  [S.px,S.py]=pushOut(S.px,S.py,BODY);
+  if(sp>12)S.rot=Math.atan2(S.vy,S.vx)+Math.PI/2;
+  S.thrust+=dt*(thrusting?11:4.4);
+
+  // drop a block
+  if(keys['e']&&S.wallcd<=0){
+    S.wallcd=WALL_COOLDOWN;
+    const n=Math.atan2(S.vy,S.vx)||0;
+    const bx=S.px+Math.cos(n)*WALL_AHEAD, by=S.py+Math.sin(n)*WALL_AHEAD;
+    const vert=Math.abs(Math.cos(n))>Math.abs(Math.sin(n));
+    S.blocks.push({x:bx-(vert?WALL_THICK:WALL_LONG)/2,y:by-(vert?WALL_LONG:WALL_THICK)/2,
+      w:vert?WALL_THICK:WALL_LONG,h:vert?WALL_LONG:WALL_THICK,life:WALL_LIFE});
+  }
+
+  // shooting — only in hunt; shots aim themselves at the nearest ship
+  S.cd=Math.max(0,S.cd-dt);
+  if(S.phase==='hunt'&&keys[' ']&&S.cd<=0&&S.enemies.length){
+    S.cd=COOLDOWN;
+    let best=null,bd=1e9;
+    for(const e of S.enemies){const d=Math.hypot(e.x-S.px,e.y-S.py);if(d<bd){bd=d;best=e}}
+    const a=Math.atan2(best.y-S.py,best.x-S.px);
+    S.shots.push({x:S.px+Math.cos(a)*20,y:S.py+Math.sin(a)*20,
+      vx:Math.cos(a)*520,vy:Math.sin(a)*520,t:0});
+  }
+
+  /* ── enemies ── */
+  for(const e of S.enemies){
+    let wx,wy;
+    if(e.scared){
+      const a=Math.atan2(e.y-S.py,e.x-S.px);
+      wx=Math.cos(a)-Math.sin(a)*0.35; wy=Math.sin(a)+Math.cos(a)*0.35;
+    }else{
+      const ax=S.px+S.vx*LEAD, ay=S.py+S.vy*LEAD;
+      const a=Math.atan2(ay-e.y,ax-e.x); wx=Math.cos(a); wy=Math.sin(a);
+    }
+    // separation
+    for(const o of S.enemies){ if(o===e)continue;
+      const ddx=e.x-o.x,ddy=e.y-o.y,gap=Math.hypot(ddx,ddy);
+      if(gap>0.01&&gap<SEPARATION){wx+=ddx/gap*(1-gap/SEPARATION)*0.9;wy+=ddy/gap*(1-gap/SEPARATION)*0.9}}
+    // walls + blocks
+    const [pwx,pwy]=wallPush(e.x,e.y,80); const f=e.scared?1.6:0.7; wx+=pwx*f; wy+=pwy*f;
+    const [bpx,bpy]=blockPush(e.x,e.y,62); wx+=bpx*1.5; wy+=bpy*1.5;
+    const m=Math.hypot(wx,wy)||1;
+    const want=e.spd*LEVELS[S.level].speed*(e.scared?SCARED:1);
+    const tx=wx/m*want, ty=wy/m*want, lerp=Math.min(TURN*dt,1);
+    e.vx+=(tx-e.vx)*lerp; e.vy+=(ty-e.vy)*lerp;
+    let nx=clamp(e.x+e.vx*dt,e.r+8,W-e.r-8), ny=clamp(e.y+e.vy*dt,e.r+8,H-e.r-8);
+    [nx,ny]=pushOut(nx,ny,e.r); e.x=nx; e.y=ny;
+    if(Math.hypot(e.vx,e.vy)>6)e.rot=Math.atan2(e.vy,e.vx)+Math.PI/2;
+    if(e.flash>0)e.flash-=dt;
+    e.ph+=dt*(e.scared?8:3);
+    // enemy fire from level 2, only while hunting the player
+    if(!e.scared&&S.level>=1){ e.fire-=dt;
+      if(e.fire<=0&&Math.hypot(S.px-e.x,S.py-e.y)<360){
+        e.fire=2+Math.random()*1.8;
+        const a=Math.atan2(S.py-e.y,S.px-e.x);
+        S.shots.push({x:e.x,y:e.y,vx:Math.cos(a)*330,vy:Math.sin(a)*330,t:0,foe:true});
+      }}
+    // collision with player
+    if(S.inv<=0&&!e.scared&&Math.hypot(e.x-S.px,e.y-S.py)<e.r+BODY){ hurt(); return }
+  }
+
+  /* ── shots ── */
+  for(let i=S.shots.length-1;i>=0;i--){
+    const s=S.shots[i]; s.x+=s.vx*dt; s.y+=s.vy*dt; s.t+=dt;
+    if(s.x<-20||s.y<-20||s.x>W+20||s.y>H+20||s.t>3){S.shots.splice(i,1);continue}
+    if(blockedAt(s.x,s.y)){S.shots.splice(i,1);continue}
+    if(s.foe){ if(S.inv<=0&&Math.hypot(s.x-S.px,s.y-S.py)<BODY){S.shots.splice(i,1);hurt();return} continue }
+    for(let j=S.enemies.length-1;j>=0;j--){
+      const e=S.enemies[j];
+      if(Math.hypot(s.x-e.x,s.y-e.y)<e.r){
+        S.shots.splice(i,1); e.hp--; e.flash=0.12;
+        if(e.hp<=0){S.score+=e.pts;boom(e.x,e.y,e.r/16);S.enemies.splice(j,1)}
+        break;
+      }}
+  }
+  for(let i=S.booms.length-1;i>=0;i--){S.booms[i].t+=dt*14;if(S.booms[i].t>=8)S.booms.splice(i,1)}
+  for(let i=S.blocks.length-1;i>=0;i--){const b=S.blocks[i];
+    if(b.life!==Infinity){b.life-=dt;if(b.life<=0)S.blocks.splice(i,1)}}
+  if(S.flash>0)S.flash-=dt;
+
+  if(S.phase==='hunt'&&S.enemies.length===0){
+    if(S.level>=LEVELS.length-1){S.state='won'}
+    else{S.level++;S.state='brief'}
+  }
+}
+function hurt(){
+  boom(S.px,S.py,1.4); S.lives--; S.flash=.7;
+  if(S.lives<=0){S.state='over';return}
+  S.px=W/2;S.py=H/2;S.vx=S.vy=0;S.inv=2.5;
+  // Clear the respawn point. Without this the pack is still sitting on the
+  // spawn when invulnerability ends and you lose every life in a few seconds.
+  for(const e of S.enemies){
+    let d=Math.hypot(e.x-S.px,e.y-S.py);
+    if(d<240){
+      const a=Math.atan2(e.y-S.py,e.x-S.px)||Math.random()*6.28;
+      e.x=clamp(S.px+Math.cos(a)*260,e.r+8,W-e.r-8);
+      e.y=clamp(S.py+Math.sin(a)*260,e.r+8,H-e.r-8);
+      e.vx=Math.cos(a)*e.spd; e.vy=Math.sin(a)*e.spd;
+    }
+  }
+}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+function wallPush(x,y,reach){let px=0,py=0;
+  if(x<reach)px+=1-x/reach; else if(x>W-reach)px-=1-(W-x)/reach;
+  if(y<reach)py+=1-y/reach; else if(y>H-reach)py-=1-(H-y)/reach; return [px,py]}
+function blockPush(x,y,reach){let px=0,py=0;
+  for(const b of S.blocks){const nx=clamp(x,b.x,b.x+b.w),ny=clamp(y,b.y,b.y+b.h);
+    const ax=x-nx,ay=y-ny,gap=Math.hypot(ax,ay);
+    if(gap<reach&&gap>0.01){px+=ax/gap*(1-gap/reach);py+=ay/gap*(1-gap/reach)}}return [px,py]}
+function pushOut(x,y,r){
+  for(const b of S.blocks){const nx=clamp(x,b.x,b.x+b.w),ny=clamp(y,b.y,b.y+b.h);
+    const ax=x-nx,ay=y-ny,gap=Math.hypot(ax,ay);
+    if(gap<r){ if(gap>0.01){x=nx+ax/gap*r;y=ny+ay/gap*r}
+      else{const l=x-b.x,rr=b.x+b.w-x,t=y-b.y,bo=b.y+b.h-y,m=Math.min(l,rr,t,bo);
+        if(m===l)x=b.x-r;else if(m===rr)x=b.x+b.w+r;else if(m===t)y=b.y-r;else y=b.y+b.h+r}}}
+  return [x,y]}
+function blockedAt(x,y){for(const b of S.blocks)if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h)return true;return false}
+
+/* ── drawing ── */
+function sheet(img,fx,fw,fh,x,y,rot,scale=1,alpha=1){
+  g.save();g.globalAlpha=alpha;g.translate(x,y);g.rotate(rot);
+  g.drawImage(img,fx*fw,0,fw,fh,-fw*scale/2,-fh*scale/2,fw*scale,fh*scale);g.restore()}
+
+function draw(){
+  const L=LEVELS[S.level]||LEVELS[0];
+  g.fillStyle='#05060A';g.fillRect(0,0,W,H);
+  // planet glow
+  const grd=g.createRadialGradient(W*0.82,H*0.2,10,W*0.82,H*0.2,330);
+  grd.addColorStop(0,L.col+'55');grd.addColorStop(1,'transparent');
+  g.fillStyle=grd;g.fillRect(0,0,W,H);
+  for(const s of stars){g.fillStyle=`rgba(230,230,240,${0.15+s.z*0.3})`;
+    g.fillRect(s.x,s.y,s.s,s.s)}
+  // planet disc
+  g.save();g.globalAlpha=.9;g.fillStyle=L.col;g.beginPath();
+  g.arc(W*0.84,H*0.17,58,0,7);g.fill();
+  g.globalAlpha=.25;g.fillStyle='#000';g.beginPath();g.arc(W*0.87,H*0.15,58,0,7);g.fill();g.restore();
+
+  if(S.state==='title'){ titleScreen(); return }
+  if(S.state==='brief'){ briefScreen(); return }
+
+  // blocks
+  for(const b of S.blocks){
+    const a=b.life===Infinity?1:Math.min(1,b.life/1.2);
+    g.fillStyle=`rgba(40,46,56,${0.92*a})`;g.fillRect(b.x,b.y,b.w,b.h);
+    g.strokeStyle=`rgba(232,180,101,${0.5*a})`;g.lineWidth=1;g.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1);
+  }
+  // shots
+  for(const s of S.shots){
+    if(s.foe){ g.save();g.translate(s.x,s.y);g.rotate(Math.atan2(s.vy,s.vx)+Math.PI/2);
+      g.drawImage(IMG['laser-rose'],-3,-9);g.restore(); }
+    else { const f=Math.floor(s.t*18)%4;
+      sheet(IMG['plasma-teal-4f'],f,20,20,s.x,s.y,Math.atan2(s.vy,s.vx)+Math.PI/2); }
+  }
+  // enemies
+  for(const e of S.enemies){
+    const img=IMG[e.t]; if(!img||!img.width)continue;
+    let a=1;
+    if(e.scared){a=0.75+0.25*Math.sin(e.ph)}
+    g.save();g.globalAlpha=a;g.translate(e.x,e.y);g.rotate(e.rot);
+    if(e.flash>0){g.filter='brightness(3)'}
+    else if(e.scared){g.filter='hue-rotate(185deg) saturate(1.5) brightness(1.1)'}
+    g.drawImage(img,-img.width/2,-img.height/2);g.filter='none';g.restore();
+  }
+  // player
+  if(!(S.inv>0&&Math.floor(S.inv*10)%2===0)){
+    const f=Math.floor(S.thrust)%4;
+    sheet(IMG['pumpkin_ship_thrust_4f'],f,48,64,S.px,S.py,S.rot);
+  }
+  // booms
+  for(const b of S.booms){const f=Math.min(7,Math.floor(b.t));
+    g.save();g.translate(b.x,b.y);g.scale(b.sc,b.sc);
+    g.drawImage(IMG['explosion-32-8f'],f*64,0,64,64,-32,-32,64,64);g.restore()}
+
+  hud(L);
+  if(S.flash>0){g.fillStyle=`rgba(232,180,101,${S.flash*0.25})`;g.fillRect(0,0,W,H)}
+  if(S.state==='over'||S.state==='won')endScreen();
+}
+function hud(L){
+  g.fillStyle='rgba(5,6,10,.72)';g.fillRect(0,0,W,38);
+  g.strokeStyle='rgba(38,43,51,.9)';g.beginPath();g.moveTo(0,38.5);g.lineTo(W,38.5);g.stroke();
+  g.font='600 13px ui-monospace,monospace';g.textBaseline='middle';
+  g.fillStyle='#ECE7DE';g.fillText(L.name,18,19);
+  g.fillStyle='#6E747E';g.fillText('/',86,19);
+  const hunting=S.phase==='hunt';
+  g.fillStyle=hunting?'#E8B465':'#6FD3C7';
+  g.fillText(hunting?'HUNT — destroy them all':'RUN — no guns, survive',100,19);
+  // clock
+  const txt=S.left.toFixed(1)+'s';
+  g.textAlign='center';g.fillStyle=hunting?'#E8B465':'#ECE7DE';
+  g.font='600 15px ui-monospace,monospace';g.fillText(txt,W/2,19);
+  g.textAlign='right';g.font='600 13px ui-monospace,monospace';
+  g.fillStyle='#ECE7DE';g.fillText('SCORE '+S.score,W-18,19);
+  g.fillStyle='#9A968E';g.fillText('SHIPS '+S.enemies.length,W-120,19);
+  g.fillStyle='#D98A96';g.fillText('♥'.repeat(Math.max(0,S.lives)),W-220,19);
+  g.textAlign='left';
+  if(S.wallcd>0){g.fillStyle='#5E6670';g.font='11px ui-monospace,monospace';
+    g.fillText('block in '+S.wallcd.toFixed(0)+'s',18,H-16)}
+  else{g.fillStyle='#9A968E';g.font='11px ui-monospace,monospace';g.fillText('E — drop a block',18,H-16)}
+}
+function centre(lines){
+  g.textAlign='center';
+  let y=H/2-lines.length*18;
+  for(const [t,f,c] of lines){g.font=f;g.fillStyle=c;g.fillText(t,W/2,y);y+=parseInt(f)+16}
+  g.textAlign='left';
+}
+function titleScreen(){
+  const lg=IMG['title_logo'];
+  if(lg&&lg.width)g.drawImage(lg,W/2-lg.width*0.42/2,H*0.22,lg.width*0.42,lg.height*0.42);
+  centre([['',`1px monospace`,'#000'],
+    ['Clear the humans off five planets, Neptune inward to Earth.','17px Georgia,serif','#B9BEC6'],
+    ['WASD or arrows to fly, Space to shoot, E to drop a block','13px ui-monospace,monospace','#7C818A'],
+    ['— press Space to begin —','600 15px ui-monospace,monospace','#E8B465']]);
+}
+function briefScreen(){
+  const L=LEVELS[S.level];
+  centre([[L.name,'46px Georgia,serif','#ECE7DE'],
+    [L.blurb,'18px Georgia,serif','#B9BEC6'],
+    [`${L.enemies} ships, ${L.flee}s running, ${L.hunt}s to hunt`,'13px ui-monospace,monospace','#7C818A'],
+    ['— press Space —','600 14px ui-monospace,monospace','#E8B465']]);
+}
+function endScreen(){
+  g.fillStyle='rgba(5,6,10,.82)';g.fillRect(0,0,W,H);
+  const won=S.state==='won';
+  centre([[won?'THE UNIVERSE IS FREE':'GAME OVER','44px Georgia,serif',won?'#6FD3C7':'#D98A96'],
+    [won?'Every human ship is gone.':`You reached ${LEVELS[S.level].name}.`,'17px Georgia,serif','#B9BEC6'],
+    ['SCORE '+S.score,'600 20px ui-monospace,monospace','#E8B465'],
+    ['— press Space to play again —','13px ui-monospace,monospace','#7C818A']]);
+}
+let last=0;
+function loop(ts){
+  const dt=Math.min(0.033,(ts-last)/1000||0); last=ts;
+  step(dt); draw(); requestAnimationFrame(loop);
+}
+function ready(){ reset(); requestAnimationFrame(loop); }
+</script>
+</body></html>
