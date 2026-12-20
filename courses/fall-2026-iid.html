@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Introduction to AI Tools, Fall 2026 &mdash; Ademi Samakova</title>
-<meta name="description" content="Six projects from IID1009 Introduction to AI Tools at Yonsei, Fall 2026: a macOS physics simulator, a generated short film, a research tool, a design system, 3D work and image editing.">
+<meta name="description" content="Seven projects from IID1009 Introduction to AI Tools at Yonsei, Fall 2026: a rendered physics animation, a macOS simulator, a generated short film, a research tool, a design system, 3D work and image editing.">
 <link rel="stylesheet" href="../assets/css/site.css">
 <style>
 .crumb{font-size:14px;font-weight:600;color:var(--graphite)}
@@ -74,10 +74,10 @@ dl.stack dd{margin:0;padding:11px 0;color:var(--graphite);border-bottom:1px soli
 <section class="hero">
   <div class="tags"><span class="tag">Yonsei UIC</span><span class="tag">IID1009-01</span>
     <span class="tag">Fall 2026</span><span class="tag">Project-based</span></div>
-  <h1>Introduction to AI Tools: the six things worth keeping.</h1>
+  <h1>Introduction to AI Tools: the seven things worth keeping.</h1>
   <p class="sub">Fifteen weeks of making things with AI tools &mdash; images, video, 3D, a game,
   research, a design system, and a final project of my own choosing. Not all of it is worth
-  showing, so this page is the cut-down version: six projects, and a note at the bottom saying
+  showing, so this page is the cut-down version: seven projects, and a note at the bottom saying
   what I left out and why.</p>
 </section>
 
@@ -92,10 +92,71 @@ dl.stack dd{margin:0;padding:11px 0;color:var(--graphite);border-bottom:1px soli
 
 <!-- ============================ 1 ============================ -->
 <section class="ent">
-  <div class="shead"><h2>Crystal Lab</h2><hr class="rule"><span class="wk">Week 15, final</span></div>
+  <div class="shead"><h2>Seeing a Crystal</h2><hr class="rule"><span class="wk">Week 15, final</span></div>
+  <p class="sub">Fifteen seconds answering one question: why can't you just look at atoms through a
+  microscope? Visible light has a wavelength around 500&nbsp;nm, roughly a thousand times wider
+  than the gap between atoms, so it goes straight through a crystal without registering that the
+  atoms are there. X-rays are about 1&nbsp;&Aring;, the same size as the spacing, so they diffract.</p>
+
+  <figure>
+    <video controls preload="metadata" poster="../assets/img/iid/crystal_shot2.jpg">
+      <source src="../assets/video/seeing-a-crystal.mp4" type="video/mp4">
+    </video>
+    <figcaption>Every frame was rendered in Blender from Python scripts, every caption drawn in
+    Matplotlib, and the score synthesised sample by sample in NumPy. No stock footage, no stock
+    music, nothing filmed.</figcaption>
+  </figure>
+
+  <p class="body">It is built like one of those powers-of-ten microscope films: the camera dives
+  from the whole crystal down into the lattice, the lattice turns out to be vibrating, and the
+  last shot leaves real space entirely for k-space, where free electrons fill the Fermi sphere.</p>
+
+  <div class="row c5">
+    <figure><img src="../assets/img/iid/crystal_shot1.jpg" alt="A long gold wave passing straight through a faceted crystal and leaving a single plain dot on a dark detector screen"><figcaption>0&ndash;3 s. Visible light, straight through</figcaption></figure>
+    <figure><img src="../assets/img/iid/crystal_shot2.jpg" alt="A short-wavelength cyan beam striking the crystal and fanning out into a four-fold pattern of bright spots on the detector"><figcaption>3&ndash;6 s. X-rays diffract</figcaption></figure>
+    <figure><img src="../assets/img/iid/crystal_shot3.jpg" alt="A cube of regularly spaced pale atoms with a scale bar reading one nanometre"><figcaption>6&ndash;9 s. Down to the lattice</figcaption></figure>
+    <figure><img src="../assets/img/iid/crystal_shot4.jpg" alt="Sheets of atoms rippling in a travelling transverse wave, warm and cool colours marking displacement"><figcaption>9&ndash;12 s. Phonons</figcaption></figure>
+    <figure><img src="../assets/img/iid/crystal_shot5.jpg" alt="A gold sphere growing through a grid of points in k-space, lighting the points it encloses"><figcaption>12&ndash;15 s. The Fermi sphere</figcaption></figure>
+  </div>
+
+  <h3>The physics is constrained, not decorated</h3>
+  <p class="body">Each shot had a rule it was not allowed to break, written down before anything
+  was rendered. The visible wavelength has to be drawn far larger than any feature of the crystal.
+  The Laue pattern from a cubic crystal viewed down [001] has to come out four-fold symmetric,
+  dimming away from the centre. The Bragg rays have to leave at the angle they arrive at. In the
+  last shot, only states with |k| below k<sub>F</sub> are allowed to light up, which the shader
+  does from each point's own |k| rather than by hand.</p>
+
+  <h3>Four things broke</h3>
+  <p class="body">The crystal rendered black, because a glass material faithfully refracted a
+  black background; it became a see-through hologram material with a glowing rim instead. The
+  lattice shot was too dense at 9&sup3; atoms and went down to 7&sup3;. The end title was
+  illegible against the bright sphere until a dark card went behind it. And the whole video came
+  out purple, because the bloom pass was blending on YUV channels &mdash; forcing RGB first fixed
+  it.</p>
+
+  <dl class="stack">
+    <dt>Rendered</dt><dd>510 frames at 1920&times;1080 in Blender 5.4 with Eevee, about 16 minutes</dd>
+    <dt>Scripted in</dt><dd>Python: one Blender script per shot, run headless, no clicking in the viewport</dd>
+    <dt>Captions</dt><dd>Matplotlib, so the typeset maths is real rather than drawn</dd>
+    <dt>Music</dt><dd>Synthesised in NumPy and SciPy from nothing: a detuned-saw pad, bells on the diffraction spots, a sub boom for the dive, a Schroeder reverb, peak held at &minus;1 dBFS</dd>
+    <dt>Assembled with</dt><dd>ffmpeg: per-shot bloom, half-second crossfades, vignette, audio mux</dd>
+    <dt>Delivered as</dt><dd>15.0 s at 1280&times;720, 30 fps, H.264 and AAC, 2.5 MB</dd>
+    <dt>Covers</dt><dd>Kittel chapters 1&ndash;8: diffraction, lattices, phonons, the free-electron Fermi sphere</dd>
+  </dl>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section class="ent">
+  <div class="shead"><h2>Crystal Lab</h2><hr class="rule"><span class="wk">Alongside the final</span></div>
   <p class="sub">A native macOS app that makes solid-state physics move. I am taking Solid State
   Physics from Kittel at the same time, and reciprocal lattices and Fermi spheres are hard to
   picture from a page, so I built the thing I wanted to look at.</p>
+
+  <p class="body">This started out as the final project and ended up beside it. I built the app
+  first, then decided a fifteen-second animation would answer the question better than an app
+  nobody would install, so the animation above is what I handed in. The app kept going anyway,
+  and it is the larger piece of work.</p>
 
   <p class="body">Each chapter gets a theory page that derives every formula a step at a time,
   naming each symbol and its units, plus live labs: 3D crystal structures, an X-ray beam
@@ -119,7 +180,7 @@ dl.stack dd{margin:0;padding:11px 0;color:var(--graphite);border-bottom:1px soli
   <div class="more"><a href="../demos/crystal-lab.html">Crystal Lab, in full</a></div>
 </section>
 
-<!-- ============================ 2 ============================ -->
+<!-- ============================ 3 ============================ -->
 <section class="ent">
   <div class="shead"><h2>The Great Sunflower Seed Heist</h2><hr class="rule">
     <span class="wk">Weeks 6&ndash;8, midterm</span></div>
@@ -189,7 +250,7 @@ dl.stack dd{margin:0;padding:11px 0;color:var(--graphite);border-bottom:1px soli
   </dl>
 </section>
 
-<!-- ============================ 3 ============================ -->
+<!-- ============================ 4 ============================ -->
 <section class="ent">
   <div class="shead"><h2>A research tool that refuses to publish</h2><hr class="rule">
     <span class="wk">Weeks 11&ndash;12</span></div>
@@ -231,7 +292,7 @@ dl.stack dd{margin:0;padding:11px 0;color:var(--graphite);border-bottom:1px soli
   </div>
 </section>
 
-<!-- ============================ 4 ============================ -->
+<!-- ============================ 5 ============================ -->
 <section class="ent">
   <div class="shead"><h2>A design system from my own Pinterest feed</h2><hr class="rule">
     <span class="wk">Week 13</span></div>
@@ -268,7 +329,7 @@ dl.stack dd{margin:0;padding:11px 0;color:var(--graphite);border-bottom:1px soli
   <div class="more"><a href="../demos/design-kit.html">The design kit, in full</a></div>
 </section>
 
-<!-- ============================ 5 ============================ -->
+<!-- ============================ 6 ============================ -->
 <section class="ent">
   <div class="shead"><h2>From Blender to a playable game</h2><hr class="rule">
     <span class="wk">Weeks 9&ndash;10</span></div>
@@ -287,7 +348,7 @@ dl.stack dd{margin:0;padding:11px 0;color:var(--graphite);border-bottom:1px soli
   </div>
 </section>
 
-<!-- ============================ 6 ============================ -->
+<!-- ============================ 7 ============================ -->
 <section class="ent">
   <div class="shead"><h2>Generating images, then editing them in code</h2><hr class="rule">
     <span class="wk">Weeks 4&ndash;5</span></div>
@@ -340,7 +401,7 @@ dl.stack dd{margin:0;padding:11px 0;color:var(--graphite);border-bottom:1px soli
     <dt>Week 14, the portfolio assignment</dt>
     <dd>A portfolio of this same work, as a website and a 16-page PDF, built in the Week 13 design
     kit's own style. It was the direct ancestor of this page and this page replaces it, so showing
-    both would just be the same six projects twice.</dd>
+    both would just be the same work twice.</dd>
   </dl>
   <p class="body" style="margin-top:22px">The three class projects that became something I kept
   using &mdash; the research kit, the design kit and Crystal Lab &mdash; have their own pages, linked
